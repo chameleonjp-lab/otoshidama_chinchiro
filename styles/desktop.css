@@ -1,5 +1,5 @@
 /* === PC DESKTOP RESPONSIVE LAYOUT (>= 860px) === */
-@media (min-width:860px){
+@media (min-width:860px) and (min-height:540px){
   body{
     display:flex;align-items:center;justify-content:center;
     min-height:100vh;padding:14px 20px;box-sizing:border-box;
