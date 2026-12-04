@@ -31,7 +31,6 @@ let round = 1;
 let player = 'child';
 let attempt = 0;
 let state = 'bet';
-let ruleMode = 'multiplier';
 let fxCustomMode = 'normal'; // default: Chinchiro multiplier
 let childRole = null;
 let grandRole = null;
@@ -326,12 +325,6 @@ function syncSound() {
   ui.sound.setAttribute('aria-pressed', String(!sound.muted));
 }
 
-function syncRuleUI() {
-  ui.rulePill.textContent = ruleMode === 'multiplier' ? t('ruleMult') : t('ruleFlat');
-  ui.modeMult.classList.toggle('active', ruleMode === 'multiplier');
-  ui.modeFlat.classList.toggle('active', ruleMode === 'flat');
-}
-
 function stamp(line, tone = '') {
   ui.stamp.hidden = !line;
   ui.stamp.textContent = line;
@@ -497,7 +490,7 @@ function end() {
 function resolveRound() {
   setPressure(null);
   const myEpoch = ++fxEpoch;
-  const result = settle(purse, wager, childRole, grandRole, ruleMode);
+  const result = settle(purse, wager, childRole, grandRole);
   recordRound(record, result, { wager, childRole, grandRole, allIn: currentAllIn });
   purse = result.purse;
   lastOutcome = result.outcome;
@@ -565,7 +558,7 @@ function resolveRound() {
 
 async function showHand(hand, faces, child, opts = {}) {
   const indices = litDice(faces, hand);
-  const mult = ruleMode === 'multiplier' ? roleMultiplier(hand) : 1;
+  const mult = roleMultiplier(hand);
 
   // Sudden Pachinko Kakuhen Blackout for Pinzoro (5x) or forced preview!
   if ((hand.value === 30 && !opts.skipBlackout) || opts.blackout) {
@@ -817,12 +810,9 @@ ui.sound.onclick = () => {
   if (!muted && state === 'end') sound.finale(tierFor(purse < 0n ? 0n : purse).index, { bankrupt: bankruptcy, bust: purse === 0n, debtLevel: purse < 0n ? debtTierFor(-purse).level : 0 });
 };
 
-ui.modeMult.onclick = () => { sound.ui('next'); ruleMode = 'multiplier'; syncRuleUI(); };
-ui.modeFlat.onclick = () => { sound.ui('next'); ruleMode = 'flat'; syncRuleUI(); };
 
 for (const ev of ['pointerdown', 'click', 'keydown']) document.addEventListener(ev, () => sound.activate(), { passive: true });
 syncSound();
-syncRuleUI();
 
 function commitPlayerName() {
   const val = (ui.playerNameInput?.value || '').trim().slice(0, 16);
@@ -930,7 +920,6 @@ document.querySelectorAll('[data-custom]').forEach(btn => {
 function applyTranslations() {
   translateScreen();
   syncSound();
-  syncRuleUI();
   if (ui.gamePage && !ui.gamePage.hidden) render();
 }
 

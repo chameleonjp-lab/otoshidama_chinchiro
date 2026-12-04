@@ -3,7 +3,9 @@ import { Vec3 } from '../../vendor/cannon-es.js';
 
 const axes = ['x', 'y', 'z'];
 const tau = 2 * Math.PI;
-export const gripClearance = 1.60;
+// The die drops slightly while the fingers open. A 4.63-unit hold gives
+// about 20.45 cm of clearance at full release (formerly 6.82 cm).
+export const gripClearance = 4.63;
 
 export function planPickup(starts, random, step, rimHeight) {
   const angle = random() * tau;

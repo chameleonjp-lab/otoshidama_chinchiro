@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "Multi",
-    "ruleFlat": "1x Flat",
     "roundFmt": "Round {n}",
     "roundEnd": "Finished",
     "stake": "Wager",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Edit",
     "nameKeep": "Keep",
-    "guideTitle": "How to Play & Story",
+    "guideTitle": "Rules",
     "guideLead": "Legendary Gambler Grandma vs. Grandchild!",
     "guideP1": "Grandma is lifetime positive across 8 gambling genres: Pachinko, Slots, Horses, Boats, Keirin, Casino, FX, and Lottery.",
     "guideP2": "Challenge her to pure 50-50 Chinchiro dice with your ¥3,000 New Year's gift and prove your luck!",
-    "guideModeTitle": "Payout Rule (Default: Multiplier)",
-    "guideModeMult": "Multiplier",
-    "guideModeFlat": "1x Flat",
     "guideRolesTitle": "Hand Rankings & Multipliers",
     "arrowStrong": "HIGH",
     "arrowWeak": "LOW",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Losing more than your purse puts you IN DEBT and ends the match, unlocking debt-tier effects, dialogues & titles!",
-    "guideNote2": "Win ¥20,000,000 net profit to bankrupt Grandma and unlock the True Ending!",
+    "guideNote1": "Losing more than your purse puts you in debt and ends the match.",
     "guideStart": "LET'S PLAY!",
     "roles": {
       "pinzoro": "Pinzoro",

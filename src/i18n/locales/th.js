@@ -26,7 +26,7 @@ export default {
     ],
     "soundOn": "เปิดเสียง",
     "soundOff": "ปิดเสียง",
-    "helpBtn": "วิธีเล่น",
+    "helpBtn": "กติกา",
     "rateLabels": {
       "low": "เบาๆ",
       "mid": "จริงจัง",
@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "คูณ",
-    "ruleFlat": "1x",
     "roundFmt": "รอบที่ {n}",
     "roundEnd": "จบเกม",
     "stake": "เดิมพัน",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "ตกลง",
     "nameEdit": "แก้ไข",
     "nameKeep": "ไม่แก้ไข",
-    "guideTitle": "วิธีเล่น",
+    "guideTitle": "กติกา",
     "guideLead": "คุณย่าไร้พ่าย vs หลาน!",
     "guideP1": "คุณย่ากำไรตลอดชีพครบ 8 เกมพนัน ท้าดวลชินจิโระ 50-50 จากเงินเริ่มต้น ¥3,000!",
     "guideP2": "พิสูจน์ดวงของคุณด้วยลูกเต๋า",
-    "guideModeTitle": "กติกาจ่าย",
-    "guideModeMult": "มีตัวคูณ",
-    "guideModeFlat": "1x คงที่",
     "guideRolesTitle": "ลำดับแต้ม & ตัวคูณ",
     "arrowStrong": "แรง",
     "arrowWeak": "อ่อน",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "หากแพ้เกินเงินที่มีจะติดหนี้และจบเกม พร้อมเอฟเฟกต์และฉายาเฉพาะ",
-    "guideNote2": "ทำกำไรสุทธิเกิน ¥20,000,000 เพื่อทำให้คุณย่าล้มละลายและปลดล็อกฉากจบแท้!",
+    "guideNote1": "หากเสียเงินเกินจำนวนที่มี คุณจะติดหนี้และเกมจะจบลง",
     "guideStart": "ลุยเลย!",
     "roles": {
       "pinzoro": "พินโซโระ",

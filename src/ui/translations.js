@@ -35,6 +35,7 @@ export function translateScreen() {
   if (ui.gameTitleA) ui.gameTitleA.textContent = t('titleA');
   if (ui.gameTitleB) ui.gameTitleB.textContent = t('titleB');
   if (ui.help) ui.help.textContent = t('helpBtn');
+  ui.rulePill.textContent = t('ruleMult');
   if (ui.all) ui.all.textContent = t('allIn');
   if (ui.finish) ui.finish.textContent = t('leaveBtn');
   if (ui.scoreChildLbl) {
@@ -68,9 +69,6 @@ export function translateScreen() {
   if (ui.guideLead) ui.guideLead.textContent = t('guideLead');
   if (ui.guideP1) ui.guideP1.textContent = t('guideP1');
   if (ui.guideP2) ui.guideP2.textContent = t('guideP2');
-  if (ui.guideModeTitle) ui.guideModeTitle.textContent = t('guideModeTitle');
-  if (ui.modeMult) ui.modeMult.textContent = t('guideModeMult');
-  if (ui.modeFlat) ui.modeFlat.textContent = t('guideModeFlat');
   if (ui.guideRolesTitle) ui.guideRolesTitle.textContent = t('guideRolesTitle');
   if (ui.arrowStrong) ui.arrowStrong.textContent = t('arrowStrong');
   if (ui.arrowWeak) ui.arrowWeak.textContent = t('arrowWeak');
@@ -92,7 +90,7 @@ export function translateScreen() {
   }
   if (ui.guideNotes) {
     ui.guideNotes.innerHTML = '';
-    for (const key of ['guideNote1', 'guideNote2', 'guideNote3']) {
+    for (const key of ['guideNote1', 'guideNote3']) {
       const li = document.createElement('li');
       li.textContent = t(key);
       ui.guideNotes.append(li);

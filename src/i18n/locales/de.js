@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "Multi",
-    "ruleFlat": "1x",
     "roundFmt": "Runde {n}",
     "roundEnd": "Ende",
     "stake": "Einsatz",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Ändern",
     "nameKeep": "Behalten",
-    "guideTitle": "Spielregeln",
+    "guideTitle": "Regeln",
     "guideLead": "Legenden-Oma vs. Enkel!",
     "guideP1": "Oma ist in 8 Glücksspielen lebenslang im Plus. Fordere sie im fairen 50-50 Chinchiro mit ¥3.000 heraus!",
     "guideP2": "Beweise dein Würfelglück!",
-    "guideModeTitle": "Auszahlung",
-    "guideModeMult": "Multiplikator",
-    "guideModeFlat": "1x Fest",
     "guideRolesTitle": "Würfel-Ränge & Multiplikatoren",
     "arrowStrong": "STARK",
     "arrowWeak": "SCHWACH",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Verlierst du mehr als dein Guthaben, gerätst du in SCHULDEN mit eigenen Effekten & Titeln.",
-    "guideNote2": "Erreiche ¥20.000.000 Nettogewinn, um Oma bankrott zu machen!",
+    "guideNote1": "Verlierst du mehr als dein Guthaben, gerätst du in Schulden und das Spiel endet.",
     "guideStart": "LOS GEHT'S!",
     "roles": {
       "pinzoro": "Pinzoro",

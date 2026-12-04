@@ -70,5 +70,5 @@ test('the grip pauses above the rim and each die falls immediately when released
   clearances.sort((a, b) => a - b);
   const middle = clearances.length / 2;
   const median = (clearances[middle - 1] + clearances[middle]) / 2;
-  assert.ok(median >= 6.2 && median <= 7.4, 'release clearance in cm: ' + median);
+  assert.ok(Math.abs(median - 3 * 6.816) < 0.15, 'release clearance in cm: ' + median);
 });

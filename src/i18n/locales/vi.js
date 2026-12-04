@@ -35,7 +35,6 @@ export default {
       "allin": "TẤT TAY"
     },
     "ruleMult": "Nhân",
-    "ruleFlat": "1x",
     "roundFmt": "Ván {n}",
     "roundEnd": "Kết thúc",
     "stake": "Cược",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Sửa",
     "nameKeep": "Giữ nguyên",
-    "guideTitle": "Cách chơi",
+    "guideTitle": "Luật chơi",
     "guideLead": "Bà nội bất bại vs Cháu!",
     "guideP1": "Bà nội thắng cả 8 môn cá cược. Hãy thách đấu Chinchiro 50-50 từ ¥3.000 lì xì!",
     "guideP2": "Chứng minh vận may của bạn qua từng cú tung.",
-    "guideModeTitle": "Luật thưởng",
-    "guideModeMult": "Nhân hệ số",
-    "guideModeFlat": "1x Cố định",
     "guideRolesTitle": "Thứ hạng & Hệ số",
     "arrowStrong": "MẠNH",
     "arrowWeak": "YẾU",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Thua vượt số tiền sẽ thành NỢ và kết thúc ván với hiệu ứng & danh hiệu riêng.",
-    "guideNote2": "Thắng ròng ¥20.000.000 để làm bà nội phá sản và mở kết thúc thật!",
+    "guideNote1": "Nếu thua nhiều hơn số tiền đang có, bạn sẽ mắc nợ và ván chơi kết thúc.",
     "guideStart": "CHƠI NGAY!",
     "roles": {
       "pinzoro": "Pinzoro",

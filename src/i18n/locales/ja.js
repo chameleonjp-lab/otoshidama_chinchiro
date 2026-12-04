@@ -26,7 +26,7 @@ export default {
     ],
     "soundOn": "音あり",
     "soundOff": "音なし",
-    "helpBtn": "遊び方",
+    "helpBtn": "ルール",
     "rateLabels": {
       "low": "小遣い",
       "mid": "本気",
@@ -35,7 +35,6 @@ export default {
       "allin": "オールイン"
     },
     "ruleMult": "倍付け",
-    "ruleFlat": "1倍",
     "roundFmt": "第{n}勝負",
     "roundEnd": "勝負終了",
     "stake": "賭け金",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "決定",
     "nameEdit": "修正",
     "nameKeep": "修正無し",
-    "guideTitle": "遊び方・世界観",
+    "guideTitle": "ルール",
     "guideLead": "伝説のギャンブラーお婆ちゃん vs 才能を証明したい孫！",
     "guideP1": "お婆ちゃんはパチンコ・スロット・競馬・競艇・競輪・カジノ・FX・宝くじの8種目すべてで生涯収支プラス。",
     "guideP2": "期待値が効く勝負では敵わないからこそ、完全五分五分のチンチロで運勝負を挑み、初期3,000円のお年玉を増やして才能を証明しよう。",
-    "guideModeTitle": "配当ルール（標準：チンチロ倍付け）",
-    "guideModeMult": "倍付け（標準）",
-    "guideModeFlat": "1倍フラット",
     "guideRolesTitle": "役の強さと倍付け配当（双方対称）",
     "arrowStrong": "強",
     "arrowWeak": "弱",
@@ -174,8 +170,7 @@ export default {
         "2倍払い"
       ]
     ],
-    "guideNote1": "倍付け負けで所持金を超えると借金（マイナス収支）確定で勝負終了。借金額に応じた専用演出・セリフ・称号が発動します。",
-    "guideNote2": "純勝ち分で2,000万円を突破すると、お婆ちゃんの八種目無敗神話を撃破する真エンディングになります。",
+    "guideNote1": "倍付け負けで所持金を超えると借金（マイナス収支）確定で勝負終了。",
     "guideStart": "勝負を始める！",
     "roles": {
       "pinzoro": "ピンゾロ",

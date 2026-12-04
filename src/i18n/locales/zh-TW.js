@@ -26,7 +26,7 @@ export default {
     ],
     "soundOn": "音效開",
     "soundOff": "靜音",
-    "helpBtn": "玩法",
+    "helpBtn": "規則",
     "rateLabels": {
       "low": "零用錢",
       "mid": "認真",
@@ -35,7 +35,6 @@ export default {
       "allin": "全押"
     },
     "ruleMult": "翻倍",
-    "ruleFlat": "1倍",
     "roundFmt": "第{n}回合",
     "roundEnd": "對決結束",
     "stake": "下注",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "確定",
     "nameEdit": "修改",
     "nameKeep": "不修改",
-    "guideTitle": "玩法與世界觀",
+    "guideTitle": "規則",
     "guideLead": "傳說賭神阿嬤 vs 證明才能的孫子！",
     "guideP1": "阿嬤在8大博弈項目全部終身獲利。在完全五五開的擲骰子中，用初始3,000日圓挑戰阿嬤吧！",
     "guideP2": "翻倍輸光本金將進入欠款結局，觸發專屬演出與稱號。",
-    "guideModeTitle": "賠率規則",
-    "guideModeMult": "翻倍（預設）",
-    "guideModeFlat": "1倍固定",
     "guideRolesTitle": "牌型強弱與倍率",
     "arrowStrong": "強",
     "arrowWeak": "弱",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "翻倍輸超過本金即欠款結束，依欠款金額觸發專屬演出、台詞與稱號。",
-    "guideNote2": "淨勝突破2,000萬日圓即可讓阿嬤破產，解鎖真結局！",
+    "guideNote1": "如果輸掉的金額超過手上的錢，就會欠債，遊戲結束。",
     "guideStart": "開始對決！",
     "roles": {
       "pinzoro": "三連1(5倍)",

@@ -35,7 +35,6 @@ export default {
       "allin": "올인"
     },
     "ruleMult": "배수",
-    "ruleFlat": "1배",
     "roundFmt": "제{n}승부",
     "roundEnd": "종료",
     "stake": "베팅",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "확인",
     "nameEdit": "수정",
     "nameKeep": "수정 없음",
-    "guideTitle": "게임 방법",
+    "guideTitle": "규칙",
     "guideLead": "전설의 겜블러 할머니 vs 손자!",
     "guideP1": "8종목 무패 할머니에게 완전 반반 친치로로 도전해 초기 3,000엔을 불려보세요!",
     "guideP2": "운만으로 할머니의 무패 신화를 깨뜨리세요.",
-    "guideModeTitle": "배당 규칙",
-    "guideModeMult": "배수 (기본)",
-    "guideModeFlat": "1배 고정",
     "guideRolesTitle": "족보 강약 & 배수",
     "arrowStrong": "강",
     "arrowWeak": "약",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "배수 패배로 보유금을 넘기면 빚 확정으로 종료되며 전용 연출·대사·칭호가 발동합니다.",
-    "guideNote2": "순수익 2,000만 엔 돌파 시 할머니 파산 진엔딩이 열립니다!",
+    "guideNote1": "잃은 금액이 보유금을 넘으면 빚을 지고 게임이 끝납니다.",
     "guideStart": "승부 시작!",
     "roles": {
       "pinzoro": "핀조로",
