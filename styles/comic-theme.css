@@ -1,0 +1,540 @@
+/* ==========================================================================
+   AMERICAN COMIC BOOK (アメコミ風) COMPLETE VISUAL OVERHAUL + TIMED MOTIONS
+   ========================================================================== */
+:root{
+  --ink:#0d0d0d;
+  --paper:#fff8e1;
+  --sun:#ffd60a;
+  --red:#e63946;
+  --cyan:#00b4d8;
+  --navy:#1d3557;
+  font-family:"Impact","Arial Black","Hiragino Kaku Gothic StdN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+body{
+  background-color:#ffd60a;
+  background-image:
+    radial-gradient(rgba(13,13,13,.22) 1.5px, transparent 1.6px),
+    repeating-conic-gradient(from -10deg at 50% 42%, #ffd60a 0deg 12deg, #ffbe0b 12deg 24deg);
+  background-size:9px 9px, 100% 100%;
+}
+h1{
+  font-family:"Impact","Arial Black","Hiragino Kaku Gothic StdN",sans-serif;
+  color:#ffd60a;
+  -webkit-text-stroke:2px #0d0d0d;
+  text-shadow:4px 4px 0 #0d0d0d;
+  transform:skew(-9deg) rotate(-1.5deg);
+  letter-spacing:.01em;
+}
+h1 span{
+  color:#e63946;
+  -webkit-text-stroke:2px #0d0d0d;
+}
+.help,.leave,.all,.dialog-title button{
+  background:#fff8e1;
+  border:3px solid #0d0d0d;
+  box-shadow:4px 4px 0 #0d0d0d;
+  font-weight:1000;
+  text-transform:uppercase;
+}
+.help:hover,.all:hover,.leave:hover{background:#ffd60a}
+.rate-pill{
+  background:#00b4d8;
+  color:#0d0d0d;
+  border:3px solid #0d0d0d;
+  box-shadow:3px 3px 0 #0d0d0d;
+  transform:skew(-8deg);
+}
+.rule-pill{
+  background:#e63946;
+  color:#ffd60a;
+  border:2px solid #0d0d0d;
+  box-shadow:2px 2px 0 #0d0d0d;
+}
+.play{
+  border:5px solid #0d0d0d;
+  box-shadow:8px 8px 0 #0d0d0d;
+  background:#fff8e1;
+}
+.wallet{
+  background:#fff8e1;
+  background-image:radial-gradient(rgba(0,180,216,.16) 1.2px, transparent 1.3px);
+  background-size:7px 7px;
+  border-bottom:4px solid #0d0d0d;
+}
+.stake-value strong,.stake-value input,.purse-value strong{
+  font-family:"Impact","Arial Black",system-ui,sans-serif;
+  letter-spacing:.02em;
+}
+.arena{
+  background-color:#00b4d8;
+  background-image:
+    radial-gradient(rgba(13,13,13,.22) 1.4px, transparent 1.5px),
+    radial-gradient(circle at 50% 50%, #48cae4 0%, #0077b6 100%);
+  background-size:8px 8px, 100% 100%;
+  border-bottom:4px solid #0d0d0d;
+}
+.panel{border-top:4px solid #0d0d0d;background:#fff8e1}
+@media(min-width:700px) and (min-aspect-ratio:6/5),(min-width:560px) and (max-height:530px) and (orientation:landscape){
+  .panel{border-top:0;border-left:5px solid #0d0d0d}
+  .arena{border-bottom:0}
+}
+.scores{border-bottom:4px solid #0d0d0d;background:#ffd60a}
+.scores>div+div{border-left:4px solid #0d0d0d}
+.scores span{color:#0d0d0d;font-weight:1000}
+.scores strong{font-weight:1000;color:#1d3557}
+
+/* Comic Speech Bubbles */
+.duet,.speech{
+  border-bottom:4px solid #0d0d0d;
+  background:#fff8e1;
+  background-image:radial-gradient(rgba(230,57,70,.08) 1px, transparent 1.1px);
+  background-size:6px 6px;
+  padding:6px;
+  display:grid;
+  gap:6px;
+}
+.duet>div,.speech{
+  border:3px solid #0d0d0d;
+  border-radius:14px;
+  background:#ffffff;
+  box-shadow:4px 4px 0 #0d0d0d;
+  padding:7px 10px;
+}
+.duet>div+div{border-top:3px solid #0d0d0d}
+.duet b,.speech b{
+  display:inline-block;
+  padding:2px 8px;
+  border:2px solid #0d0d0d;
+  background:#1d3557;
+  color:#ffd60a;
+  font-size:11px;
+  transform:skew(-8deg);
+  margin-right:6px;
+}
+.duet>div:first-child b{background:#e63946;color:#ffffff}
+.duet p,.speech p{font-weight:800;color:#0d0d0d}
+
+.stepper{border:3px solid #0d0d0d;box-shadow:4px 4px 0 #0d0d0d}
+.stepper button{background:#ffd60a;font-weight:1000}
+.stepper button+button{border-left:3px solid #0d0d0d;background:#fff8e1}
+.primary{
+  background:linear-gradient(180deg,#ff4d5a 0%,#e63946 100%);
+  color:#ffd60a;
+  border:4px solid #0d0d0d;
+  box-shadow:5px 5px 0 #0d0d0d;
+  -webkit-text-stroke:.6px #0d0d0d;
+  text-shadow:2px 2px 0 #0d0d0d;
+  letter-spacing:.03em;
+}
+.stamp{border-bottom:4px solid #0d0d0d;font-weight:1000;letter-spacing:.03em}
+
+/* Rate Tiers in Comic Palette */
+.play[data-rate=high] .arena{
+  background-color:#e63946;
+  background-image:radial-gradient(rgba(255,214,10,.3) 1.5px, transparent 1.6px), radial-gradient(circle at 50% 50%, #ff4d5a 0%, #9b111e 100%);
+}
+.play[data-rate=vip] .arena{
+  background-color:#141414;
+  background-image:radial-gradient(rgba(255,214,10,.35) 1.5px, transparent 1.6px), radial-gradient(circle at 50% 50%, #2b2110 0%, #0d0d0d 100%);
+}
+.play[data-rate=allin] .arena{
+  background-color:#9b111e;
+  background-image:radial-gradient(rgba(255,214,10,.35) 1.6px, transparent 1.7px), repeating-conic-gradient(from 0deg at 50% 50%, #b51717 0deg 15deg, #5c0a0a 15deg 30deg);
+}
+
+/* === COMIC CUT-IN & SFX ONOMATOPOEIA === */
+.cut-sfx{
+  display:inline-block;
+  padding:2px 14px;
+  background:#0d0d0d;
+  color:#ffd60a;
+  font-family:"Impact","Arial Black",sans-serif;
+  font-size:clamp(18px,3.8vw,32px);
+  letter-spacing:.12em;
+  border:3px solid #ffd60a;
+  box-shadow:4px 4px 0 #e63946;
+  transform:rotate(-4deg);
+  margin-bottom:4px;
+}
+.fx-stage .cutin{
+  background-image:
+    radial-gradient(rgba(13,13,13,.16) 1.6px, transparent 1.7px),
+    linear-gradient(105deg,#ffb703 0%,#ffd60a 35%,#fff8e1 52%,#ffd60a 70%,#fb8500 100%);
+  background-size:8px 8px, 100% 100%;
+  border-top:7px solid #0d0d0d;
+  border-bottom:7px solid #0d0d0d;
+  box-shadow:0 12px 0 #0d0d0d, 0 0 65px rgba(255,214,10,.95);
+}
+.fx-stage .cutin strong{
+  font-family:"Impact","Arial Black","Hiragino Kaku Gothic StdN",sans-serif;
+  color:#e63946;
+  -webkit-text-stroke:3px #0d0d0d;
+  text-shadow:6px 6px 0 #0d0d0d;
+}
+.fx-stage .cutin[data-rank=pinzoro]{
+  background-image:
+    radial-gradient(rgba(13,13,13,.18) 1.6px, transparent 1.7px),
+    linear-gradient(90deg,#e63946,#ffd60a,#fff8e1,#00b4d8,#9d4edd,#ffd60a,#e63946);
+  background-size:8px 8px, 100% 100%;
+  box-shadow:0 0 0 8px #0d0d0d, 0 0 90px #ffd60a;
+}
+.fx-stage .cutin[data-rank=pinzoro] strong{
+  color:#ffd60a;
+  -webkit-text-stroke:4px #0d0d0d;
+  text-shadow:8px 8px 0 #0d0d0d;
+}
+.fx-stage .result-banner{
+  background-image:
+    radial-gradient(rgba(13,13,13,.15) 1.6px, transparent 1.7px),
+    linear-gradient(90deg,#fb8500,#ffd60a 28%,#fff8e1 50%,#ffd60a 72%,#fb8500);
+  background-size:8px 8px, 100% 100%;
+  border-top:7px solid #0d0d0d;
+  border-bottom:7px solid #0d0d0d;
+  box-shadow:0 12px 0 #0d0d0d, 0 0 70px rgba(255,214,10,.95);
+}
+.fx-stage .result-banner strong{
+  font-family:"Impact","Arial Black","Hiragino Kaku Gothic StdN",sans-serif;
+  -webkit-text-stroke:2.5px #0d0d0d;
+  text-shadow:5px 5px 0 #0d0d0d;
+}
+.fx-stage .result-banner[data-tone=win] strong{color:#e63946}
+.fx-stage .result-banner[data-tone=loss]{
+  background-image:
+    radial-gradient(rgba(255,255,255,.10) 1.6px, transparent 1.7px),
+    linear-gradient(90deg,#0d0d0d,#9b111e 50%,#0d0d0d);
+}
+.fx-stage .result-banner[data-tone=loss] strong{color:#ffd60a}
+
+/* === KAKUHEN BLACKOUT & SLOW-MOTION SUSPENSE OVERLAYS === */
+.fx-blackout{
+  position:absolute;inset:0;z-index:12;background:#050505;
+  display:grid;place-items:center;
+  animation:blackout-cut .30s linear both;
+}
+.fx-blackout span{
+  color:#ffd60a;font-family:"Impact","Arial Black",sans-serif;
+  font-size:clamp(36px,9vw,78px);letter-spacing:.22em;
+  text-shadow:0 0 28px #ffd60a;
+}
+.fx-slowmo{
+  position:absolute;inset:0;z-index:11;
+  background:radial-gradient(circle at 50% 50%, rgba(0,0,0,.18) 0%, rgba(13,13,13,.84) 100%);
+  display:grid;place-items:center;
+  animation:slowmo-in .72s ease-out both;
+}
+.slowmo-box{
+  padding:16px 34px;
+  background:#0d0d0d;
+  border:5px solid #ffd60a;
+  box-shadow:8px 8px 0 #e63946, 0 0 48px rgba(255,214,10,.75);
+  transform:skew(-7deg);
+  text-align:center;
+  animation:slowmo-pulse .72s ease-in-out both;
+}
+.slowmo-box small{display:block;color:#00b4d8;font-size:clamp(12px,2.2vw,16px);letter-spacing:.24em}
+.slowmo-box strong{display:block;color:#ffd60a;font-size:clamp(26px,6.5vw,56px);letter-spacing:.08em}
+
+/* === 8 SPEED-VARIED KINETIC MOTIONS (Enter speed + Hold + Exit speed tailored per tier!) === */
+/* 1. Fast Pass-Through Left -> Center Hold -> Exit Right (for quick / medium rolls) */
+.fx-stage .cutin[data-motion=pass-lr],
+.fx-stage .result-banner[data-motion=pass-lr]{
+  animation: fx-pass-lr var(--fx-dur, 1.05s) cubic-bezier(.16,.92,.24,1) both;
+}
+/* 2. Fast Pass-Through Right -> Center Hold -> Exit Left */
+.fx-stage .cutin[data-motion=pass-rl],
+.fx-stage .result-banner[data-motion=pass-rl]{
+  animation: fx-pass-rl var(--fx-dur, 1.05s) cubic-bezier(.16,.92,.24,1) both;
+}
+/* 3. Heavy Drop from Top -> Tremble -> Slow Grand Fade (for Zorome / Big Loss) */
+.fx-stage .cutin[data-motion=drop-tremble],
+.fx-stage .result-banner[data-motion=drop-tremble]{
+  animation: fx-drop-heavy-hold var(--fx-dur, 1.75s) cubic-bezier(.14,.92,.22,1) both;
+}
+/* 4. Kakuhen Slow Grand Zoom Hold (for Pinzoro 5x / Jackpot: slow, huge, majestic!) */
+.fx-stage .cutin[data-motion=kakuhen-zoom],
+.fx-stage .result-banner[data-motion=kakuhen-zoom]{
+  animation: fx-kakuhen-zoom var(--fx-dur, 2.35s) cubic-bezier(.12,.95,.2,1.12) both;
+}
+/* 5. Comic Shutter Slam (snappy slam + steady hold + fast exit) */
+.fx-stage .cutin[data-motion=shutter-slam],
+.fx-stage .result-banner[data-motion=shutter-slam]{
+  animation: fx-shutter-timed var(--fx-dur, 1.35s) cubic-bezier(.16,.92,.24,1.08) both;
+}
+/* 6. Slow Suspense Reveal (creeping expansion then sudden boom hold) */
+.fx-stage .cutin[data-motion=slow-reveal],
+.fx-stage .result-banner[data-motion=slow-reveal]{
+  animation: fx-slow-reveal var(--fx-dur, 1.85s) ease-out both;
+}
+
+.fx-flash-layer.flash-comic{
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #ffd60a 40%, #00b4d8 85%, #e63946 100%);
+  animation: whole-glow .55s ease-out forwards;
+}
+
+@keyframes blackout-cut{0%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes slowmo-in{0%{opacity:0}25%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes slowmo-pulse{0%{transform:skew(-7deg) scale(.86)}60%{transform:skew(-7deg) scale(1.06)}100%{transform:skew(-7deg) scale(1.14)}}
+
+@keyframes fx-pass-lr{
+  0%{opacity:0;transform:translate(-115vw,-50%) skew(-20deg) scaleX(1.3)}
+  20%{opacity:1;transform:translate(2vw,-50%) skew(-6deg) scaleX(.96)}
+  30%{transform:translate(0,-50%) skew(-6deg) scaleX(1)}
+  76%{opacity:1;transform:translate(0,-50%) skew(-6deg) scale(1.02)}
+  100%{opacity:0;transform:translate(115vw,-50%) skew(-20deg) scaleX(1.35)}
+}
+@keyframes fx-pass-rl{
+  0%{opacity:0;transform:translate(115vw,-50%) skew(18deg) scaleX(1.3)}
+  20%{opacity:1;transform:translate(-2vw,-50%) skew(-6deg) scaleX(.96)}
+  30%{transform:translate(0,-50%) skew(-6deg) scaleX(1)}
+  76%{opacity:1;transform:translate(0,-50%) skew(-6deg) scale(1.02)}
+  100%{opacity:0;transform:translate(-115vw,-50%) skew(18deg) scaleX(1.35)}
+}
+@keyframes fx-drop-heavy-hold{
+  0%{opacity:0;transform:translateY(-135vh) scale(1.15) skew(-5deg)}
+  20%{opacity:1;transform:translateY(-44%) scale(1.08,.90) skew(-5deg)}
+  28%{transform:translateY(-54%) translateX(-11px) rotate(-1.8deg) skew(-5deg)}
+  35%{transform:translateY(-48%) translateX(11px) rotate(1.8deg) skew(-5deg)}
+  42%{transform:translateY(-52%) translateX(-8px) rotate(-1.2deg) skew(-5deg)}
+  49%{transform:translateY(-50%) translateX(6px) rotate(.8deg) skew(-5deg)}
+  56%{transform:translateY(-50%) translateX(0) rotate(0) scale(1) skew(-5deg)}
+  84%{opacity:1;transform:translateY(-50%) scale(1.05) skew(-5deg)}
+  100%{opacity:0;transform:translateY(-46%) scale(1.14) skew(-5deg)}
+}
+@keyframes fx-kakuhen-zoom{
+  0%{opacity:0;transform:translateY(-50%) scale(.12) rotate(-18deg)}
+  22%{opacity:1;transform:translateY(-50%) scale(1.16) rotate(3deg)}
+  34%{transform:translateY(-50%) scale(.98) rotate(-1deg) skew(-5deg)}
+  62%{opacity:1;transform:translateY(-50%) scale(1.07) skew(-5deg)}
+  84%{opacity:1;transform:translateY(-50%) scale(1.11) skew(-5deg)}
+  100%{opacity:0;transform:translateY(-50%) scale(1.32) skew(-5deg)}
+}
+@keyframes fx-shutter-timed{
+  0%{opacity:0;transform:translateY(-50%) scaleY(0) scaleX(1.35)}
+  22%{opacity:1;transform:translateY(-50%) scaleY(1.22) scaleX(.96)}
+  36%{transform:translateY(-50%) scaleY(.95) translateX(-6px) skew(-5deg)}
+  48%{transform:translateY(-50%) scaleY(1) translateX(0) skew(-5deg)}
+  82%{opacity:1;transform:translateY(-50%) scaleY(1.03) skew(-5deg)}
+  100%{opacity:0;transform:translateY(-50%) scaleY(0) scaleX(1.25)}
+}
+@keyframes fx-slow-reveal{
+  0%{opacity:0;transform:translateY(-50%) scale(.68) skew(-5deg)}
+  38%{opacity:.92;transform:translateY(-50%) scale(.94) skew(-5deg)}
+  52%{opacity:1;transform:translateY(-50%) scale(1.14) skew(-6deg)}
+  82%{opacity:1;transform:translateY(-50%) scale(1.06) skew(-5deg)}
+  100%{opacity:0;transform:translateY(-50%) scale(1.22) skew(-5deg)}
+}
+
+/* === PACHINKO PRE-REVEAL GIMMICKS & CUSTOM UI === */
+.custom-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.fx-freeze{position:absolute;inset:0;z-index:13;background:rgba(8,8,12,.38);backdrop-filter:grayscale(.65) contrast(1.15);display:grid;place-items:center}
+.fx-freeze span{color:rgba(255,214,10,.35);font-size:clamp(32px,7vw,60px);letter-spacing:.3em}
+
+.fx-prebadge{position:absolute;z-index:10;left:50%;top:22%;transform:translate(-50%,-50%) skew(-8deg);padding:10px 26px;background:#0d0d0d;color:#ffd60a;border:4px solid #ffd60a;box-shadow:6px 6px 0 #e63946,0 0 40px rgba(255,214,10,.85);text-align:center;animation:pre-pop .26s cubic-bezier(.14,.94,.24,1.18) both}
+.fx-prebadge small{display:block;font-size:13px;letter-spacing:.18em;color:#00b4d8}
+.fx-prebadge strong{display:block;font-size:clamp(26px,6vw,52px);font-family:"Impact","Arial Black",sans-serif;letter-spacing:.06em}
+.fx-prebadge[data-tone=red]{border-color:#ff4d5a;background:#7a0c18;box-shadow:6px 6px 0 #0d0d0d,0 0 55px #ff4d5a}
+.fx-prebadge[data-tone=red] strong{color:#ffd60a}
+.fx-prebadge[data-tone=air]{border-color:#48cae4;background:#023e8a;box-shadow:6px 6px 0 #0d0d0d,0 0 55px #48cae4}
+.fx-prebadge[data-tone=air] strong{color:#ffffff}
+
+.fx-push-judge{pointer-events:auto!important;position:absolute;z-index:14;left:50%;top:50%;transform:translate(-50%,-50%);width:min(76vw,300px);height:min(76vw,300px);border-radius:50%;border:8px solid #0d0d0d;background:radial-gradient(circle at 35% 30%,#fff3bf 0%,#ffd60a 35%,#e63946 85%);box-shadow:0 12px 0 #0d0d0d,0 0 70px rgba(255,214,10,.95);display:grid;place-content:center;text-align:center;cursor:pointer;animation:push-pulse .48s ease-in-out infinite alternate}
+.fx-push-judge small{font-size:16px;font-weight:1000;color:#0d0d0d;letter-spacing:.14em}
+.fx-push-judge strong{font-family:"Impact","Arial Black",sans-serif;font-size:clamp(34px,8vw,58px);color:#ffffff;-webkit-text-stroke:3px #0d0d0d;text-shadow:4px 4px 0 #0d0d0d}
+
+.fx-levaburu{animation:levaburu-vibe .09s linear infinite}
+.fx-halation{filter:brightness(3.2) contrast(.65);transition:filter .35s}
+@keyframes pre-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.4) skew(-14deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) skew(-8deg)}}
+@keyframes push-pulse{from{transform:translate(-50%,-50%) scale(.94)}to{transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes levaburu-vibe{0%{transform:translate(-4px,2px)}25%{transform:translate(4px,-3px)}50%{transform:translate(-3px,-2px)}75%{transform:translate(3px,3px)}100%{transform:translate(0,0)}}
+
+/* ==========================================================================
+   TRUE POP-ART AMERICAN COMIC BOOK (本物のアメコミ風 CMYK + Bangers + Dela Gothic One)
+   ========================================================================== */
+:root{
+  --ink:#0a0a0a;
+  --paper:#ffffff;
+  --sun:#ffee00;
+  --red:#ff2244;
+  --cyan:#00ccff;
+  --navy:#112244;
+  font-family:"Dela Gothic One","Mochiy Pop One","Hiragino Kaku Gothic StdN","Yu Gothic",sans-serif;
+}
+body{
+  background-color:#ffee00;
+  background-image:
+    radial-gradient(#0a0a0a 18%, transparent 19%),
+    radial-gradient(#ff2244 20%, transparent 21%);
+  background-size:16px 16px, 32px 32px;
+  background-position:0 0, 8px 8px;
+}
+h1{
+  font-family:"Dela Gothic One","Mochiy Pop One",sans-serif;
+  color:#ffee00;
+  -webkit-text-stroke:3px #0a0a0a;
+  text-shadow:4px 4px 0 #0a0a0a, 7px 7px 0 #00ccff, 10px 10px 0 #0a0a0a;
+  transform:skew(-10deg) rotate(-2deg);
+  letter-spacing:.03em;
+}
+h1 span{color:#ff2244;-webkit-text-stroke:3px #0a0a0a}
+.play{
+  border:6px solid #0a0a0a;
+  box-shadow:10px 10px 0 #0a0a0a;
+  background:#ffffff;
+}
+.wallet{
+  background:#ffee00;
+  background-image:radial-gradient(rgba(10,10,10,.15) 20%, transparent 21%);
+  background-size:10px 10px;
+  border-bottom:5px solid #0a0a0a;
+}
+.arena{
+  background-color:#00ccff;
+  background-image:
+    radial-gradient(rgba(10,10,10,.22) 22%, transparent 23%),
+    repeating-conic-gradient(from 0deg at 50% 50%, #00ccff 0deg 15deg, #00a8e8 15deg 30deg);
+  background-size:14px 14px, 100% 100%;
+  border-bottom:5px solid #0a0a0a;
+}
+.scores{background:#ffffff;border-bottom:5px solid #0a0a0a}
+.scores>div:first-child{background:#ffee00}
+.scores>div:last-child{background:#00ccff}
+.scores>div+div{border-left:5px solid #0a0a0a}
+.scores span,.scores strong{color:#0a0a0a;font-family:"Dela Gothic One",sans-serif}
+.primary{
+  background:#ff2244;
+  color:#ffee00;
+  font-family:"Dela Gothic One",sans-serif;
+  border:5px solid #0a0a0a;
+  box-shadow:6px 6px 0 #0a0a0a;
+  text-shadow:3px 3px 0 #0a0a0a;
+  -webkit-text-stroke:1px #0a0a0a;
+}
+.primary:hover:not(:disabled){background:#ff0033}
+.stepper{border:4px solid #0a0a0a;box-shadow:5px 5px 0 #0a0a0a}
+.stepper button{background:#ffee00;font-family:"Dela Gothic One",sans-serif}
+.stepper button+button{background:#00ccff;border-left:4px solid #0a0a0a}
+.all,.leave,.help{
+  background:#ffffff;
+  border:4px solid #0a0a0a;
+  box-shadow:5px 5px 0 #0a0a0a;
+  font-family:"Dela Gothic One",sans-serif;
+}
+
+/* Flat CMYK Comic Action Cut-Ins (NO soft metallic gradients!) */
+.cut-sfx{
+  font-family:"Bangers","Impact",sans-serif;
+  font-size:clamp(26px,5.5vw,48px);
+  letter-spacing:.1em;
+  background:#0a0a0a;
+  color:#ffee00;
+  border:4px solid #ffffff;
+  box-shadow:5px 5px 0 #ff2244;
+  padding:2px 18px;
+  transform:rotate(-5deg);
+}
+.fx-stage .cutin{
+  background-color:#ffee00;
+  background-image:radial-gradient(rgba(255,34,68,.26) 24%, transparent 25%);
+  background-size:12px 12px;
+  border-top:8px solid #0a0a0a;
+  border-bottom:8px solid #0a0a0a;
+  box-shadow:0 14px 0 #0a0a0a;
+}
+.fx-stage .cutin strong{
+  font-family:"Dela Gothic One","Bangers",sans-serif;
+  color:#ff2244;
+  -webkit-text-stroke:4px #0a0a0a;
+  text-shadow:5px 5px 0 #0a0a0a, 9px 9px 0 #00ccff, 12px 12px 0 #0a0a0a;
+}
+.fx-stage .cutin em{
+  font-family:"Bangers","Dela Gothic One",sans-serif;
+  background:#00ccff;
+  color:#0a0a0a;
+  border:4px solid #0a0a0a;
+  box-shadow:5px 5px 0 #0a0a0a;
+}
+.fx-stage .cutin[data-rank=pinzoro]{
+  background-color:#ff2244;
+  background-image:
+    radial-gradient(#ffee00 22%, transparent 23%),
+    radial-gradient(#00ccff 22%, transparent 23%);
+  background-size:20px 20px;
+  background-position:0 0, 10px 10px;
+  box-shadow:0 0 0 8px #0a0a0a, 0 18px 0 #0a0a0a;
+}
+.fx-stage .cutin[data-rank=pinzoro] strong{
+  color:#ffee00;
+  -webkit-text-stroke:5px #0a0a0a;
+  text-shadow:6px 6px 0 #0a0a0a, 11px 11px 0 #00ccff, 15px 15px 0 #0a0a0a;
+}
+.fx-stage .cutin[data-rank=weak]{
+  background-color:#240046;
+  background-image:radial-gradient(rgba(255,34,68,.35) 22%, transparent 23%);
+  background-size:14px 14px;
+}
+.fx-stage .cutin[data-rank=weak] strong{
+  color:#ff2244;
+  -webkit-text-stroke:4px #0a0a0a;
+  text-shadow:6px 6px 0 #0a0a0a, 10px 10px 0 #9d4edd;
+}
+
+/* Spiky Comic Action Pre-Reveal Badge */
+.fx-prebadge{
+  background:#ffee00;
+  background-image:radial-gradient(rgba(10,10,10,.16) 20%, transparent 21%);
+  background-size:10px 10px;
+  color:#0a0a0a;
+  border:6px solid #0a0a0a;
+  box-shadow:8px 8px 0 #0a0a0a;
+  padding:12px 32px;
+}
+.fx-prebadge small{font-family:"Bangers",sans-serif;font-size:20px;color:#0077b6;letter-spacing:.14em}
+.fx-prebadge strong{font-family:"Dela Gothic One","Bangers",sans-serif;color:#ff2244;-webkit-text-stroke:2px #0a0a0a;text-shadow:4px 4px 0 #0a0a0a}
+.fx-prebadge[data-tone=red]{background:#ff2244;border-color:#0a0a0a}
+.fx-prebadge[data-tone=red] small{color:#ffffff}
+.fx-prebadge[data-tone=red] strong{color:#ffee00;-webkit-text-stroke:2.5px #0a0a0a;text-shadow:4px 4px 0 #0a0a0a}
+.fx-prebadge[data-tone=air]{background:#00ccff;border-color:#0a0a0a}
+.fx-prebadge[data-tone=air] small{color:#0a0a0a}
+.fx-prebadge[data-tone=air] strong{color:#ffffff;-webkit-text-stroke:2.5px #0a0a0a;text-shadow:4px 4px 0 #0a0a0a}
+
+/* Result Banner in Flat CMYK Comic Pop-Art */
+.fx-stage .result-banner[data-tone=win]{
+  background-color:#ffee00;
+  background-image:radial-gradient(rgba(0,204,255,.32) 24%, transparent 25%);
+  background-size:14px 14px;
+  border-top:8px solid #0a0a0a;border-bottom:8px solid #0a0a0a;
+  box-shadow:0 14px 0 #0a0a0a;
+}
+.fx-stage .result-banner[data-tone=win] strong{
+  font-family:"Dela Gothic One","Bangers",sans-serif;
+  color:#ff2244;
+  -webkit-text-stroke:4px #0a0a0a;
+  text-shadow:5px 5px 0 #0a0a0a, 9px 9px 0 #00ccff, 12px 12px 0 #0a0a0a;
+}
+.fx-stage .result-banner[data-tone=loss]{
+  background-color:#0a0a0a;
+  background-image:radial-gradient(rgba(255,34,68,.38) 24%, transparent 25%);
+  background-size:14px 14px;
+  border-top:8px solid #ff2244;border-bottom:8px solid #ff2244;
+}
+.fx-stage .result-banner[data-tone=loss] strong{
+  font-family:"Dela Gothic One","Bangers",sans-serif;
+  color:#ffee00;
+  -webkit-text-stroke:3px #ff2244;
+  text-shadow:5px 5px 0 #ff2244;
+}
+.fx-stage .mult-smash{
+  font-family:"Bangers","Dela Gothic One",sans-serif;
+  background:#00ccff;
+  color:#ffee00;
+  border:6px solid #0a0a0a;
+  box-shadow:8px 8px 0 #0a0a0a;
+  -webkit-text-stroke:3px #0a0a0a;
+  text-shadow:4px 4px 0 #0a0a0a;
+}
+.fx-stage .money-pop{
+  font-family:"Bangers","Dela Gothic One",sans-serif;
+  -webkit-text-stroke:3px #0a0a0a;
+  text-shadow:5px 5px 0 #0a0a0a;
+}
+

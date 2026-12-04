@@ -1,0 +1,122 @@
+/* === 1-SCREENSHOT ZERO-SCROLL INFOGRAPHIC SCORE SCREEN === */
+.play[data-screen=score] .wallet{display:none}
+.play[data-screen=score] .stage{flex:1 1 auto;min-height:0}
+.play[data-screen=score] .ending{padding:6px 7px;overflow:hidden;align-content:stretch;display:flex;flex-direction:column}
+.play[data-screen=score] .end-card{
+  flex:1;display:flex;flex-direction:column;justify-content:space-between;
+  padding:8px 10px 6px;width:100%;max-width:34rem;margin:auto;
+}
+.play[data-screen=score] .end-badges{margin-bottom:2px}
+.play[data-screen=score] .end-title{font-size:clamp(18px,5vw,26px);line-height:1.15}
+.play[data-screen=score] .end-story{margin:2px 0 0;font-size:11.5px}
+.play[data-screen=score] .end-amount{margin:2px 0 0}
+.play[data-screen=score] .end-caption{font-size:10.5px;margin-bottom:0}
+.play[data-screen=score] .end-amount strong{font-size:clamp(28px,7.5vw,44px);line-height:1.05}
+.play[data-screen=score] .end-delta{margin:2px 0 0;font-size:11.5px}
+
+.play[data-screen=score] .record{margin-top:6px;gap:5px}
+.play[data-screen=score] .winbar-head{font-size:11px;margin-bottom:2px}
+.play[data-screen=score] .winbar{height:8px}
+
+/* 4-column compact infographic cards */
+.play[data-screen=score] .infogrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.play[data-screen=score] .infogrid>div{padding:4px 4px;text-align:center}
+.play[data-screen=score] .infogrid dt{font-size:10px}
+.play[data-screen=score] .infogrid dd{font-size:clamp(12px,3.2vw,15px);margin-top:1px;line-height:1.15}
+.play[data-screen=score] .infogrid small{font-size:9.5px;line-height:1.1;margin-top:1px}
+
+/* 3-column horizontal settlement strip */
+.play[data-screen=score] .settlement{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.play[data-screen=score] .settlement div{display:block;padding:4px 3px;border-bottom:0;border-right:1px solid rgba(128,128,128,.35)}
+.play[data-screen=score] .settlement div:last-child{border-right:0}
+.play[data-screen=score] .settlement dt{font-size:10px;display:block}
+.play[data-screen=score] .settlement dd{font-size:clamp(11.5px,3vw,13.5px);display:block;margin-top:1px}
+.play[data-screen=score] .end-foot{font-size:10px;margin-top:2px}
+
+/* Compact duet & replay button on score screen */
+.play[data-screen=score] .duet{padding:5px 6px;gap:5px}
+.play[data-screen=score] .duet>div{padding:5px 8px;gap:6px}
+.play[data-screen=score] .duet p{font-size:12px;line-height:1.35}
+.play[data-screen=score] .controls{padding:6px 8px 7px;gap:0}
+.play[data-screen=score] .primary{padding:9px 8px;font-size:16px}
+
+/* === DEBT (借金あり) THEMES & FX === */
+.purse-value.is-debt strong{color:#ff2244!important}
+.purse-value.is-debt b{color:#ff2244!important}
+.ending[data-theme=debt]{background:linear-gradient(145deg,#3a070d,#120305);--end-panel:#1e0609;--end-sub:#2b0a0e;--end-ink:#fff5f5;--end-border:#ffee00;--end-accent:#ff4d5a;--end-accent-ink:#120305}
+.ending[data-theme=debt_hell]{background:repeating-conic-gradient(from 0deg at 50% 50%,#240046 0deg 12deg,#0a0014 12deg 24deg);--end-panel:#140026;--end-sub:#22003d;--end-ink:#fff7ff;--end-border:#ff2a6d;--end-accent:#ffee00;--end-accent-ink:#140026}
+.result-banner[data-tone=debt]{background:linear-gradient(135deg,#240046 0%,#7a0914 100%);border-color:#ffee00;color:#ffee00;box-shadow:7px 7px 0 #0a0a0a}
+.result-banner[data-tone=debt] small{color:#ff99b3}
+.result-banner[data-tone=debt] .res-sub2{background:#ff2a6d;color:#ffffff;border-color:#0a0a0a}
+.money-pop[data-tone=debt]{background:#240046;color:#ffee00;border-color:#ff2a6d}
+
+/* === 1-LINE FX SIZING & NATURAL JAPANESE LINE-BREAKING POLISH === */
+/* 1. All FX overlays & banners strictly 1-line with responsive clamp sizing */
+.fx-stage .cutin{padding:clamp(12px,2.8vh,24px) 4vw}
+.fx-stage .cutin-inner{gap:2px;max-width:100%}
+.fx-stage .cutin-main{flex-wrap:nowrap!important;gap:8px;max-width:94vw}
+.fx-stage .cut-sfx{white-space:nowrap;font-size:clamp(16px,4.2vw,30px);line-height:1.1}
+.fx-stage .cutin small{white-space:nowrap;font-size:clamp(11px,2.8vw,17px);letter-spacing:.08em}
+.fx-stage .cutin strong{white-space:nowrap;font-size:clamp(26px,7.6vw,68px);line-height:1.06}
+.fx-stage .cutin em{white-space:nowrap;font-size:clamp(14px,3.8vw,28px);padding:3px 10px;flex-shrink:0}
+
+.fx-stage .result-banner{padding:clamp(12px,2.8vh,24px) 3vw}
+.fx-stage .result-banner small{white-space:nowrap;font-size:clamp(12px,3.4vw,22px);letter-spacing:.04em}
+.fx-stage .result-banner strong{white-space:nowrap;font-size:clamp(22px,6.8vw,62px);line-height:1.1;margin-top:3px}
+.fx-stage .result-banner .res-sub2{display:inline-block;white-space:nowrap;font-size:clamp(11px,3vw,18px);padding:2px 10px;margin-top:4px;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+
+.fx-prebadge{width:max-content;max-width:calc(100vw - 20px);padding:8px 16px!important}
+.fx-prebadge small{white-space:nowrap;font-size:clamp(12px,3.2vw,18px);letter-spacing:.1em}
+.fx-prebadge strong{white-space:nowrap;font-size:clamp(18px,5.2vw,40px);line-height:1.15}
+
+.fx-stage .pressure-banner{width:max-content;max-width:calc(100vw - 16px);padding:7px 14px;white-space:nowrap;font-size:clamp(12px,3.4vw,20px);letter-spacing:.03em}
+.fx-stage .mult-smash{white-space:nowrap;padding:6px 20px;font-size:clamp(28px,7.5vw,66px)}
+.fx-stage .money-pop{white-space:nowrap;max-width:96vw;font-size:clamp(20px,5.8vw,50px)}
+.slowmo-box{max-width:calc(100vw - 20px);padding:12px 18px}
+.slowmo-box small{white-space:nowrap;font-size:clamp(11px,2.8vw,15px);letter-spacing:.16em}
+.slowmo-box strong{white-space:nowrap;font-size:clamp(20px,5.6vw,44px);letter-spacing:.04em}
+.fx-push-judge small{white-space:nowrap;font-size:clamp(13px,3.4vw,17px)}
+.fx-push-judge strong{white-space:nowrap;font-size:clamp(34px,9vw,56px);line-height:1}
+
+/* In-panel stamp, streak & top bar strictly 1-line */
+.stamp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.3vw,15px);padding:5px 8px}
+.streak,.lose-tag{white-space:nowrap}
+header h1,.rate-pill,.help,.rule-pill,.stepper button,.all,.primary,.leave{white-space:nowrap}
+.scores strong{white-space:nowrap;font-size:clamp(13px,3.5vw,16px)}
+
+/* 2. Natural Japanese phrase-aware line breaks for dialogues (セリフ) */
+.duet b,.speech b{white-space:nowrap;flex-shrink:0}
+.duet p,.speech p{
+  word-break:auto-phrase;
+  overflow-wrap:break-word;
+  line-break:strict;
+  text-wrap:pretty;
+  font-feature-settings:"palt" 1;
+}
+.end-title,.end-delta,.end-story{
+  word-break:auto-phrase;
+  overflow-wrap:break-word;
+  line-break:strict;
+  text-wrap:balance;
+}
+
+/* 3. Clean, readable line breaks for modal descriptions (説明) & buttons */
+dialog p,dialog li,#hint{
+  word-break:auto-phrase;
+  overflow-wrap:break-word;
+  line-break:strict;
+  text-wrap:pretty;
+}
+.guide-lead{margin:0 0 6px;font-size:14.5px;line-height:1.45}
+dialog p{margin:0 0 8px}
+.role-list{padding-left:20px;margin:6px 0 10px;display:grid;gap:4px}
+.role-list li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px dashed rgba(10,10,10,.22);padding-bottom:3px;font-size:13px}
+.role-list li strong{white-space:nowrap;flex-shrink:0;color:#d61f3c}
+.guide-notes{margin:8px 0 10px;padding-left:18px;display:grid;gap:5px}
+.guide-notes li{font-size:13px;line-height:1.5}
+.mode-switch span,.fx-demo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.custom-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mode-btn{white-space:nowrap;font-size:12.5px;padding:7px 6px}
+.fx-demo-btns{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.fx-demo-btns button{white-space:nowrap;font-size:12px;padding:7px 6px}
+

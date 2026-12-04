@@ -1,0 +1,13 @@
+{
+  "name": "otoshidama-chinchiro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:fair": "node scripts/verify-fair-rolls.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

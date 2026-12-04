@@ -1,0 +1,193 @@
+/* ==========================================================================
+   VIVID CMYK AMERICAN COMIC STYLE (RESTORED SATURATION + NO CYAN-ON-CYAN + SLIMMER COMIC FONT)
+   ========================================================================== */
+:root{
+  --ink:#0a0a0a;
+  --paper:#ffffff;
+  --sun:#ffee00;
+  --red:#ff2244;
+  --cyan:#00ccff;
+  --purple:#6c1dff;
+  font-family:"Zen Maru Gothic","Mochiy Pop One","Hiragino Kaku Gothic ProN",sans-serif;
+  font-weight:700;
+}
+body{
+  background-color:#ffee00;
+  background-image:
+    radial-gradient(#0a0a0a 17%, transparent 18%),
+    radial-gradient(#ff2244 19%, transparent 20%);
+  background-size:16px 16px, 32px 32px;
+  background-position:0 0, 8px 8px;
+}
+
+/* Header: single-line vivid comic title + crisp non-wrapping badges */
+header{gap:6px;padding:2px 2px 0;min-height:42px}
+h1{
+  font-family:"Dela Gothic One","Mochiy Pop One",sans-serif;
+  font-size:clamp(19px,4.8vw,36px);
+  line-height:1.1;
+  white-space:nowrap;
+  color:#ffee00;
+  -webkit-text-stroke:2.2px #0a0a0a;
+  text-shadow:3px 3px 0 #0a0a0a, 6px 6px 0 #00ccff, 8px 8px 0 #0a0a0a;
+  transform:skew(-8deg) rotate(-1deg);
+  letter-spacing:.01em;
+}
+h1 span{color:#ff2244;-webkit-text-stroke:2.2px #0a0a0a}
+.top-actions{gap:5px;flex-shrink:0}
+.help,.rate-pill{
+  font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;
+  font-size:11.5px;
+  font-weight:900;
+  line-height:1;
+  white-space:nowrap;
+  padding:7px 10px;
+  border-radius:10px;
+  border:3px solid #0a0a0a;
+  box-shadow:3px 3px 0 #0a0a0a;
+}
+.rate-pill{background:#ff2244;color:#ffee00;transform:skew(-6deg)}
+.help{background:#ffffff;color:#0a0a0a}
+.help:hover{background:#00ccff}
+
+/* Main Comic Panel Frame */
+.play{
+  border:5px solid #0a0a0a;
+  box-shadow:8px 8px 0 #0a0a0a;
+  background:#ffffff;
+}
+
+/* Wallet: Vivid Comic Yellow with halftone dots */
+.wallet{
+  background-color:#ffee00;
+  background-image:radial-gradient(rgba(10,10,10,.16) 20%, transparent 21%);
+  background-size:10px 10px;
+  border-bottom:4px solid #0a0a0a;
+  padding:5px 10px;
+}
+.stake-head,.purse>span{font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-size:11.5px;color:#0a0a0a}
+.round{color:#6c1dff}
+.rule-pill{
+  font-family:"Mochiy Pop One",sans-serif;
+  font-size:10.5px;padding:2px 7px;
+  background:#ff2244;color:#ffee00;
+  border:2px solid #0a0a0a;box-shadow:2px 2px 0 #0a0a0a;
+}
+.stake-value input,.stake-value strong,.purse-value strong{
+  font-family:"Mochiy Pop One","Zen Maru Gothic",system-ui,sans-serif;
+  font-weight:900;
+}
+.stake-value input,.stake-value strong{color:#ff2244;background:#ffffff;border:2px solid #0a0a0a;border-radius:4px;padding:0 6px}
+.purse-value strong{color:#0a0a0a}
+
+/* Arena: Vivid Electric Cyan Sunburst + Ben-Day Halftone */
+.arena{
+  background-color:#00ccff;
+  background-image:
+    radial-gradient(rgba(10,10,10,.20) 21%, transparent 22%),
+    repeating-conic-gradient(from 0deg at 50% 50%, #00ccff 0deg 15deg, #00a8e8 15deg 30deg);
+  background-size:13px 13px, 100% 100%;
+  border-bottom:4px solid #0a0a0a;
+}
+
+/* Scores: NO cyan-on-cyan! Vivid Yellow (孫) vs Deep Comic Purple (お婆ちゃん) directly under Cyan Arena */
+.scores{border-bottom:4px solid #0a0a0a;background:#ffffff}
+.scores>div:first-child{
+  background-color:#ffee00;
+  background-image:radial-gradient(rgba(255,34,68,.16) 20%, transparent 21%);
+  background-size:10px 10px;
+}
+.scores>div:last-child{
+  background-color:#6c1dff;
+  background-image:radial-gradient(rgba(255,238,0,.16) 20%, transparent 21%);
+  background-size:10px 10px;
+}
+.scores>div+div{border-left:4px solid #0a0a0a}
+.scores>div:first-child span,.scores>div:first-child strong{color:#0a0a0a}
+.scores>div:last-child span{color:#ffee00}
+.scores>div:last-child strong{color:#ffffff}
+.scores span{font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-size:11.5px}
+.scores strong{font-family:"Zen Maru Gothic",sans-serif;font-size:16px;font-weight:900}
+
+/* Speech Bubbles: Vivid comic frames + slightly slimmer, crisp comic-pop font + non-overflowing speaker tags */
+.duet,.speech{
+  border-bottom:4px solid #0a0a0a;
+  background-color:#fff8d6;
+  background-image:radial-gradient(rgba(0,204,255,.18) 18%, transparent 19%);
+  background-size:10px 10px;
+  padding:7px;
+  display:grid;
+  gap:7px;
+}
+.duet>div,.speech{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  border:3px solid #0a0a0a;
+  border-radius:12px;
+  background:#ffffff;
+  box-shadow:4px 4px 0 #0a0a0a;
+  padding:7px 10px;
+}
+.duet>div+div{border-top:3px solid #0a0a0a}
+.duet b,.speech b{
+  flex:none;
+  min-width:0;
+  width:auto;
+  padding:3px 9px;
+  border:2.5px solid #0a0a0a;
+  border-radius:4px;
+  background:#6c1dff;
+  color:#ffee00;
+  font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;
+  font-size:11px;
+  line-height:1.2;
+  white-space:nowrap;
+  transform:skew(-7deg);
+  margin-right:0;
+}
+.duet>div:first-child b{background:#ff2244;color:#ffffff}
+.duet p,.speech p{
+  font-family:"Zen Maru Gothic","Hiragino Kaku Gothic ProN",sans-serif;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.48;
+  color:#0a0a0a;
+  margin:0;
+}
+
+/* Controls: Bold vivid CMYK buttons */
+.controls{background:#ffffff;padding:8px 10px 10px;gap:8px}
+.stepper{border:4px solid #0a0a0a;box-shadow:4px 4px 0 #0a0a0a}
+.stepper button{
+  font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;
+  font-size:14px;
+  color:#0a0a0a;
+  background:#ffee00;
+}
+.stepper button+button{
+  background:#00ccff;
+  border-left:4px solid #0a0a0a;
+  color:#0a0a0a;
+}
+.all,.leave{
+  font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;
+  color:#0a0a0a;
+  background:#ffffff;
+  border:4px solid #0a0a0a;
+  box-shadow:4px 4px 0 #0a0a0a;
+}
+.primary{
+  font-family:"Mochiy Pop One","Dela Gothic One",sans-serif;
+  font-size:18px;
+  letter-spacing:.02em;
+  background:#ff2244;
+  color:#ffee00;
+  border:4px solid #0a0a0a;
+  box-shadow:5px 5px 0 #0a0a0a;
+  -webkit-text-stroke:.8px #0a0a0a;
+  text-shadow:2.5px 2.5px 0 #0a0a0a;
+  padding:11px 10px;
+}
+.stamp{border-bottom:4px solid #0a0a0a;font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-size:15px;padding:5px 10px}
+

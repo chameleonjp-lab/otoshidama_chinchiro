@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6cc4e">
+  <title>お年玉チンチロ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Dela+Gothic+One&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/arena-effects.css">
+  <link rel="stylesheet" href="./styles/comic-theme.css">
+  <link rel="stylesheet" href="./styles/game-layout.css">
+  <link rel="stylesheet" href="./styles/score-and-text.css">
+  <link rel="stylesheet" href="./styles/effect-details.css">
+  <link rel="stylesheet" href="./styles/guide-and-name.css">
+  <link rel="stylesheet" href="./styles/home.css">
+  <link rel="stylesheet" href="./styles/desktop.css">
+</head>
+<body>
+<section id="homeScreen" class="home-screen" aria-label="ホーム画面">
+  <div class="home-top">
+    <button type="button" id="langBtn" class="lang-btn">🌏language</button>
+  </div>
+  <div class="home-inner">
+    <div class="home-hero">
+      <h1 class="home-title"><span id="homeTitleA">お年玉</span><em id="homeTitleB">チンチロ</em></h1>
+      <p class="home-tag" id="homeTag">8種目無敗のお婆ちゃん vs 孫のガチ運勝負！</p>
+    </div>
+    <button type="button" id="startGameBtn" class="home-start-btn">ゲーム開始！</button>
+    <div class="home-chat" id="homeChat" aria-label="ストーリー会話"></div>
+  </div>
+</section>
+<dialog id="langDialog" class="lang-dialog">
+  <div class="dialog-title"><h2 id="langModalTitle">言語を選択 / Language</h2><button type="button" id="langClose" aria-label="閉じる">×</button></div>
+  <div class="lang-grid" id="langGrid"></div>
+</dialog>
+<main class="page" id="gamePage" hidden><p class="visually-hidden" id="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+<header><h1 id="gameTitle"><span id="gameTitleA">お年玉</span><em id="gameTitleB">チンチロ</em></h1><div class="top-actions"><span class="rate-pill" id="ratePill">小遣い</span><button class="help" id="sound" aria-pressed="true">音あり</button><button class="help" id="help">遊び方</button></div></header>
+<section id="play" class="play" data-rate="low" data-zone="none" aria-label="チンチロの勝負">
+  <div class="stage">
+    <div class="wallet">
+      <div class="stake">
+        <div class="stake-head"><span id="round" class="round">第1勝負</span><label id="stakeTitle" for="wager">賭け金</label><span class="rule-pill" id="rulePill">倍付け</span></div>
+        <div class="stake-value"><input id="wager" aria-label="賭け金" type="text" inputmode="numeric" value="100" autocomplete="off" aria-describedby="hint"><strong id="locked" hidden></strong><b class="yen-unit">円</b></div>
+      </div>
+      <div class="purse"><span id="purseLabel">お年玉</span><div class="purse-value" id="purseWrap"><strong id="balance">3,000</strong><b class="yen-unit">円</b></div></div>
+    </div>
+    <div class="arena" id="arena">
+      <div id="table" aria-label="サイコロを振る器"></div>
+    </div>
+    <section class="ending" id="ending" data-theme="small" aria-labelledby="endHeading" hidden>
+      <div class="end-card">
+        <div class="end-hero">
+          <div class="end-badges"><span class="end-rank" id="endRank">SAFE EXIT</span><span class="end-title-no" id="endTitleNo">称号 #001 / 560</span></div>
+          <h2 id="endHeading" class="end-title">お年玉見習い</h2>
+          <p id="endStory" class="end-story" hidden>八種目無敗のお婆ちゃんが破産してしまった！</p>
+          <p class="end-amount"><span class="end-caption" id="endCaption">持ち帰ったお年玉</span><strong id="endAmount">3,000</strong><b class="yen-unit">円</b></p>
+          <p id="endDelta" class="end-delta">初期3,000円から ±0円</p>
+        </div>
+        <div class="end-name-box" id="endNameBox">
+          <div class="end-name-form" id="playerNameForm">
+            <input id="playerNameInput" type="text" maxlength="16" placeholder="名前を入力" autocomplete="nickname" aria-label="プレイヤー名">
+            <button type="button" id="playerNameSave" class="name-btn name-btn-ok">決定</button>
+          </div>
+          <div class="end-name-printed" id="playerNamePrinted" hidden>
+            <span class="end-name-tag">PLAYER</span>
+            <strong id="playerNameText"></strong>
+          </div>
+          <div class="end-name-actions" id="playerNameActions" hidden>
+            <button type="button" id="playerNameEdit" class="name-btn name-btn-edit">修正</button>
+            <button type="button" id="playerNameKeep" class="name-btn name-btn-keep">修正無し</button>
+          </div>
+        </div>
+        <div class="record">
+          <h3 class="visually-hidden">勝負の記録</h3>
+          <div class="winbar-wrap">
+            <div class="winbar-head"><span id="lblWinRate">勝率</span><strong id="winRate">0%</strong></div>
+            <div class="winbar" aria-hidden="true"><i id="winBarWin"></i><i id="winBarDraw"></i><i id="winBarLoss"></i></div>
+          </div>
+          <dl class="infogrid">
+            <div><dt id="lblTotalRounds">勝負数</dt><dd><span id="totalRounds">0</span><small id="wdlDetail">0勝0敗0分</small></dd></div>
+            <div><dt id="lblMaxStreak">最大連勝</dt><dd id="maxStreakVal">0連勝</dd></div>
+            <div><dt id="lblBestRole">最高役</dt><dd id="bestRoleVal">―</dd></div>
+            <div><dt id="lblMaxSingle">最大一撃</dt><dd id="maxSingleVal">0円</dd></div>
+          </dl>
+          <dl class="settlement">
+            <div><dt id="lblWinMoney">勝ち金合計</dt><dd id="winMoney">0円</dd></div>
+            <div><dt id="lblLossMoney">負け金合計</dt><dd id="lossMoney">0円</dd></div>
+            <div><dt id="lblNetMoney">最終精算</dt><dd id="netMoney">±0円</dd></div>
+          </dl>
+          <p class="end-foot"><span id="endFootTitle">お年玉チンチロ</span><span id="endDate"></span></p>
+        </div>
+      </div>
+      <span id="wins" hidden></span><span id="losses" hidden></span><span id="draws" hidden></span>
+    </section>
+  </div>
+  <div class="panel">
+    <div class="stamp" id="stamp" hidden></div>
+    <div class="scores" id="scores" aria-live="polite">
+      <div><span id="scoreChildLbl">孫<small id="scoreYouLbl">あなた</small></span><strong id="childScore">―</strong></div>
+      <div><span id="scoreGrandLbl">お婆ちゃん</span><strong id="grandScore">―</strong></div>
+    </div>
+    <div class="speech" id="speech" hidden><b id="speaker">お婆ちゃん</b><p id="quote"></p></div>
+    <div class="duet" id="duet">
+      <div><b id="duetChildLbl">孫</b><p id="childLine"></p></div><div><b id="duetGrandLbl">お婆ちゃん</b><p id="grandLine"></p></div>
+    </div>
+    <div class="controls">
+      <div class="status-row"><p id="streak" class="streak" hidden></p><p id="loseTag" class="lose-tag" hidden></p></div>
+      <div id="bets">
+        <div class="bet-clip"><div class="bet-line" role="group" aria-label="賭け金の調整">
+          <div class="step-options">
+            <div class="stepper" id="steps1"><button type="button" id="minus" aria-label="100円減らす">−100円</button><button type="button" id="plus" aria-label="100円増やす">＋100円</button></div>
+            <div class="stepper" id="steps2" hidden><button type="button" id="minus2">−</button><button type="button" id="plus2">＋</button></div>
+          </div>
+          <button type="button" class="all" id="all">全額</button>
+        </div></div>
+      </div>
+      <p id="hint" role="status" hidden></p>
+      <div class="actions"><button class="primary" id="act">100円でサイコロを振る</button><button class="leave" id="finish" hidden>持ち帰る</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="guide">
+  <div class="dialog-title"><h2 id="guideTitle">遊び方・世界観</h2><button id="close" aria-label="閉じる">×</button></div>
+  <p class="guide-lead"><strong id="guideLead">伝説のギャンブラーお婆ちゃん vs 才能を証明したい孫！</strong></p>
+  <p id="guideP1">お婆ちゃんはパチンコ・スロット・競馬・競艇・競輪・カジノ・FX・宝くじの<strong>8種目すべてで生涯収支プラス</strong>。</p>
+  <p id="guideP2">期待値が効く勝負では敵わないからこそ、完全五分五分のチンチロで運勝負を挑み、初期<strong>3,000円</strong>のお年玉を増やして才能を証明しよう。</p>
+  <div class="mode-switch">
+    <span id="guideModeTitle">配当ルール（標準：チンチロ倍付け）</span>
+    <div class="mode-btns" role="group" aria-label="配当ルール選択">
+      <button type="button" id="modeMult" class="mode-btn active">倍付け（標準）</button>
+      <button type="button" id="modeFlat" class="mode-btn">1倍フラット</button>
+    </div>
+  </div>
+  <h3 id="guideRolesTitle">役の強さと倍付け配当（双方対称）</h3>
+  <div class="role-strength-wrap">
+    <div class="strength-arrow" aria-hidden="true">
+      <span class="arrow-top" id="arrowStrong">強</span>
+      <svg viewBox="0 0 44 172" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="strengthGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#495057"/>
+            <stop offset="35%" stop-color="#00ccff"/>
+            <stop offset="68%" stop-color="#ffee00"/>
+            <stop offset="100%" stop-color="#ff2244"/>
+          </linearGradient>
+        </defs>
+        <path d="M22 4 L41 34 L31 34 L25 168 L19 168 L13 34 L3 34 Z" fill="url(#strengthGrad)" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      <span class="arrow-bot" id="arrowWeak">弱</span>
+    </div>
+    <ol class="role-list" id="guideRoleList">
+      <li><span><b>ピンゾロ</b>（1・1・1）</span><strong>5倍</strong></li>
+      <li><span><b>ゾロ目</b>（2〜6が3個／大勝ち）</span><strong>3倍</strong></li>
+      <li><span><b>シゴロ</b>（4・5・6）</span><strong>2倍</strong></li>
+      <li><span><b>通常の目</b>（ペア＋残り1個）</span><strong>1倍</strong></li>
+      <li><span><b>目なし</b>（3投とも役なし）</span><strong>1倍</strong></li>
+      <li><span><b>ヒフミ</b>（1・2・3／最弱）</span><strong>2倍払い</strong></li>
+    </ol>
+  </div>
+  <ul class="guide-notes" id="guideNotes">
+    <li>倍付け負けで所持金を超えると<strong>借金（マイナス収支）確定</strong>で勝負終了。借金額に応じた専用演出・セリフ・称号が発動します。</li>
+    <li>純勝ち分で<strong>2,000万円</strong>を突破すると、お婆ちゃんの八種目無敗神話を撃破する真エンディングになります。</li>
+    <li>※このゲームでは「親の優位ルール」および「即勝ち・即負け」は対象外とし、双方必ず振って比較する完全公平（五分五分）ルールを採用しています。</li>
+  </ul>
+  <button class="primary" id="understood">勝負を始める！</button>
+</dialog>
+<div id="fxStage" class="fx-stage" aria-hidden="true">
+  <canvas id="confetti" hidden></canvas>
+  <div class="fx-flash-layer" id="fxFlash" hidden></div>
+  <div class="fx-freeze" id="freezeOverlay" hidden><span>…</span></div>
+  <div class="fx-prebadge" id="preBadge" hidden><small id="preBadgeSub"></small><strong id="preBadgeMain"></strong></div>
+  <button type="button" class="fx-push-judge" id="pushJudgeBtn" hidden><small id="pushSmall">一撃ジャッジ</small><strong id="pushMain">PUSH!!</strong></button>
+  <div class="fx-blackout" id="kakuhenBlackout" hidden><span>WAIT...</span></div>
+  <div class="fx-slowmo" id="slowmoOverlay" hidden><div class="slowmo-box"><small>DRAMATIC MOMENT</small><strong id="slowmoText">運命の瞬間…!!</strong></div></div>
+  <div class="fx-pressure-vignette" id="pressureVignette" hidden></div>
+  <div class="pressure-banner" id="pressureBanner" hidden></div>
+  <div class="cutin" id="cutin" hidden><div class="cutin-inner"><span class="cut-sfx" id="cutSfx">BOOM!!</span><small id="cutOwner"></small><div class="cutin-main"><strong id="cutRole"></strong><em id="cutMult" hidden></em></div></div></div>
+  <div class="result-banner" id="resultBanner" hidden><small id="resSub"></small><strong id="resMain"></strong><span id="resSub2" class="res-sub2" hidden></span></div>
+  <div class="mult-smash" id="multSmash" hidden></div>
+  <div class="money-pop" id="moneyPop" hidden></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
