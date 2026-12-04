@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "Multi",
-    "ruleFlat": "1x",
     "roundFmt": "Round {n}",
     "roundEnd": "Fine",
     "stake": "Puntata",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Modifica",
     "nameKeep": "Mantieni",
-    "guideTitle": "Come giocare",
+    "guideTitle": "Regole",
     "guideLead": "Nonna leggendaria vs Nipote!",
     "guideP1": "La Nonna è in attivo in 8 giochi d'azzardo. Sfidala a Chinchiro 50-50 partendo da ¥3.000!",
     "guideP2": "Dimostra la tua fortuna ai dadi.",
-    "guideModeTitle": "Regola vincite",
-    "guideModeMult": "Moltiplicatore",
-    "guideModeFlat": "1x Fisso",
     "guideRolesTitle": "Forza mani e moltiplicatori",
     "arrowStrong": "FORTE",
     "arrowWeak": "DEBOLE",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Perdere oltre il saldo porta in DEBITO e termina la partita con effetti e titoli dedicati.",
-    "guideNote2": "Supera ¥20.000.000 netti per mandare in bancarotta la Nonna!",
+    "guideNote1": "Se perdi più del tuo saldo, vai in debito e la partita finisce.",
     "guideStart": "GIOCA!",
     "roles": {
       "pinzoro": "Pinzoro",

@@ -26,7 +26,7 @@ export default {
     ],
     "soundOn": "音效开",
     "soundOff": "静音",
-    "helpBtn": "玩法",
+    "helpBtn": "规则",
     "rateLabels": {
       "low": "零花钱",
       "mid": "认真",
@@ -35,7 +35,6 @@ export default {
       "allin": "全押"
     },
     "ruleMult": "翻倍",
-    "ruleFlat": "1倍",
     "roundFmt": "第{n}回合",
     "roundEnd": "对决结束",
     "stake": "下注",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "确定",
     "nameEdit": "修改",
     "nameKeep": "不修改",
-    "guideTitle": "玩法与世界观",
+    "guideTitle": "规则",
     "guideLead": "传说赌神奶奶 vs 证明才能的孙子！",
     "guideP1": "奶奶在8大博彩项目全部终身盈利。在期望值无效的五五开掷骰子中，用初始3,000日元压岁钱挑战奶奶吧！",
     "guideP2": "翻倍输掉超过本金将直接欠款并结束对局，触发专属演出与称号。",
-    "guideModeTitle": "赔率规则",
-    "guideModeMult": "翻倍（默认）",
-    "guideModeFlat": "1倍固定",
     "guideRolesTitle": "牌型强弱与倍率",
     "arrowStrong": "强",
     "arrowWeak": "弱",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "翻倍输光本金将进入欠款结局，按欠款金额触发专属演出、台词与称号。",
-    "guideNote2": "净胜突破2,000万日元即可让奶奶破产，解锁真结局！",
+    "guideNote1": "如果输掉的金额超过手头的钱，就会欠债，游戏结束。",
     "guideStart": "开始对决！",
     "roles": {
       "pinzoro": "三连1(5倍)",

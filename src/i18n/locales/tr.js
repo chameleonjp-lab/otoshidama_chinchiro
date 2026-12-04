@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "Çarpan",
-    "ruleFlat": "1x",
     "roundFmt": "Tur {n}",
     "roundEnd": "Bitti",
     "stake": "Bahis",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "Tamam",
     "nameEdit": "Düzenle",
     "nameKeep": "Kalsın",
-    "guideTitle": "Nasıl Oynanır",
+    "guideTitle": "Kurallar",
     "guideLead": "Efsane Büyükanne vs Torun!",
     "guideP1": "Büyükanne 8 şans oyununda ömür boyu kârda. ¥3.000 ile %50-%50 Chinchiro'da meydan oku!",
     "guideP2": "Şansını zarlarla kanıtla.",
-    "guideModeTitle": "Ödeme Kuralı",
-    "guideModeMult": "Çarpanlı",
-    "guideModeFlat": "1x Sabit",
     "guideRolesTitle": "El Sıralaması ve Çarpanlar",
     "arrowStrong": "GÜÇLÜ",
     "arrowWeak": "ZAYIF",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Bakiyeni aşan kayıplarda BORÇ başlar, özel efektler ve unvanlar açılır.",
-    "guideNote2": "Büyükannenin iflası ve gerçek son için ¥20.000.000 net kâr yap!",
+    "guideNote1": "Kaybın bakiyeni aşarsa borca girersin ve oyun sona erer.",
     "guideStart": "OYNA!",
     "roles": {
       "pinzoro": "Pinzoro",

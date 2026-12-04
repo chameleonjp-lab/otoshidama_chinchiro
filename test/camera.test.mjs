@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OrthographicCamera,Vector3,Quaternion} from '../vendor/three.module.min.js';
 import {createThrowCamera} from '../src/dice/dice-camera.js';
+import { EDGE } from '../src/dice/dice-physics.js';
 
 test('camera takes its first frame from the displayed pose and eases into each view',()=>{
   const camera=new OrthographicCamera(-4,4,4,-4,.1,40);
@@ -24,5 +25,22 @@ test('camera takes its first frame from the displayed pose and eases into each v
     }
     assert.ok(frame>10&&frame<100);
     assert.ok(Math.abs(angle()-target)<.001);
+  }
+});
+
+test('a fast pickup keeps the entire die inside the throw frame', () => {
+  const camera = new OrthographicCamera(-8, 8, 3.95, -3.95, 0.1, 40);
+  const framing = createThrowCamera(camera);
+  const die = { position: new Vector3(0, 1.72, -1.48), quaternion: new Quaternion() };
+  const corner = new Vector3();
+  framing.begin(65);
+  for (let frame = 0; frame <= 20; frame++) {
+    const t = frame / 20;
+    die.position.y = 1.72 + (7.17 - 1.72) * t * t * (3 - 2 * t);
+    framing.advance(1 / 60, [die], true);
+    for (const y of [-1, 1]) for (const z of [-1, 1]) {
+      corner.set(0, y * EDGE / 2, z * EDGE / 2).add(die.position).project(camera);
+      assert.ok(Math.abs(corner.y) <= 0.966, 'leave room around the moving die');
+    }
   }
 });

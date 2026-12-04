@@ -35,7 +35,6 @@ export default {
       "allin": "TAPIS"
     },
     "ruleMult": "Multi",
-    "ruleFlat": "1x",
     "roundFmt": "Manche {n}",
     "roundEnd": "Terminé",
     "stake": "Mise",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Modifier",
     "nameKeep": "Garder",
-    "guideTitle": "Règles du jeu",
+    "guideTitle": "Règles",
     "guideLead": "Mamie légendaire vs Petit-fils !",
     "guideP1": "Mamie est gagnante dans 8 disciplines de jeu. Défiez-la au Chinchiro 50-50 avec ¥3 000 !",
     "guideP2": "Multipliez vos étrennes et prouvez votre chance.",
-    "guideModeTitle": "Règle des gains",
-    "guideModeMult": "Multiplicateur",
-    "guideModeFlat": "1x Fixe",
     "guideRolesTitle": "Force des mains",
     "arrowStrong": "FORT",
     "arrowWeak": "FAIBLE",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Perdre au-delà de votre bourse déclenche une DETTE et termine la partie avec effets et titres dédiés.",
-    "guideNote2": "Atteignez ¥20 000 000 net pour ruiner Mamie et débloquer la vraie fin !",
+    "guideNote1": "Si tu perds plus que ton solde, tu t’endettes et la partie se termine.",
     "guideStart": "C'EST PARTI !",
     "roles": {
       "pinzoro": "Pinzoro",

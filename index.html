@@ -37,7 +37,7 @@
   <div class="lang-grid" id="langGrid"></div>
 </dialog>
 <main class="page" id="gamePage" hidden><p class="visually-hidden" id="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
-<header><h1 id="gameTitle"><span id="gameTitleA">お年玉</span><em id="gameTitleB">チンチロ</em></h1><div class="top-actions"><span class="rate-pill" id="ratePill">小遣い</span><button class="help" id="sound" aria-pressed="true">音あり</button><button class="help" id="help">遊び方</button></div></header>
+<header><h1 id="gameTitle"><span id="gameTitleA">お年玉</span><em id="gameTitleB">チンチロ</em></h1><div class="top-actions"><span class="rate-pill" id="ratePill">小遣い</span><button class="help" id="sound" aria-pressed="true">音あり</button><button class="help" id="help">ルール</button></div></header>
 <section id="play" class="play" data-rate="low" data-zone="none" aria-label="チンチロの勝負">
   <div class="stage">
     <div class="wallet">
@@ -124,17 +124,10 @@
 </section>
 </main>
 <dialog id="guide">
-  <div class="dialog-title"><h2 id="guideTitle">遊び方・世界観</h2><button id="close" aria-label="閉じる">×</button></div>
+  <div class="dialog-title"><h2 id="guideTitle">ルール</h2><button id="close" aria-label="閉じる">×</button></div>
   <p class="guide-lead"><strong id="guideLead">伝説のギャンブラーお婆ちゃん vs 才能を証明したい孫！</strong></p>
   <p id="guideP1">お婆ちゃんはパチンコ・スロット・競馬・競艇・競輪・カジノ・FX・宝くじの<strong>8種目すべてで生涯収支プラス</strong>。</p>
   <p id="guideP2">期待値が効く勝負では敵わないからこそ、完全五分五分のチンチロで運勝負を挑み、初期<strong>3,000円</strong>のお年玉を増やして才能を証明しよう。</p>
-  <div class="mode-switch">
-    <span id="guideModeTitle">配当ルール（標準：チンチロ倍付け）</span>
-    <div class="mode-btns" role="group" aria-label="配当ルール選択">
-      <button type="button" id="modeMult" class="mode-btn active">倍付け（標準）</button>
-      <button type="button" id="modeFlat" class="mode-btn">1倍フラット</button>
-    </div>
-  </div>
   <h3 id="guideRolesTitle">役の強さと倍付け配当（双方対称）</h3>
   <div class="role-strength-wrap">
     <div class="strength-arrow" aria-hidden="true">
@@ -162,8 +155,7 @@
     </ol>
   </div>
   <ul class="guide-notes" id="guideNotes">
-    <li>倍付け負けで所持金を超えると<strong>借金（マイナス収支）確定</strong>で勝負終了。借金額に応じた専用演出・セリフ・称号が発動します。</li>
-    <li>純勝ち分で<strong>2,000万円</strong>を突破すると、お婆ちゃんの八種目無敗神話を撃破する真エンディングになります。</li>
+    <li>倍付け負けで所持金を超えると<strong>借金（マイナス収支）確定</strong>で勝負終了。</li>
     <li>※このゲームでは「親の優位ルール」および「即勝ち・即負け」は対象外とし、双方必ず振って比較する完全公平（五分五分）ルールを採用しています。</li>
   </ul>
   <button class="primary" id="understood">勝負を始める！</button>

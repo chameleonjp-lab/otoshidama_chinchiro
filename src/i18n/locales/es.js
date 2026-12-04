@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "Multi",
-    "ruleFlat": "1x",
     "roundFmt": "Ronda {n}",
     "roundEnd": "Fin",
     "stake": "Apuesta",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Editar",
     "nameKeep": "Dejar así",
-    "guideTitle": "Cómo jugar",
+    "guideTitle": "Reglas",
     "guideLead": "¡Abuela invicta vs. Nieto!",
     "guideP1": "La abuela tiene ganancias en los 8 juegos de azar (Pachinko, Slots, Carreras, Casino, FX, Lotería).",
     "guideP2": "Rétala en Chinchiro 50-50 con tus ¥3,000 iniciales y demuestra tu suerte.",
-    "guideModeTitle": "Regla de pago",
-    "guideModeMult": "Multiplicador",
-    "guideModeFlat": "1x Fijo",
     "guideRolesTitle": "Jerarquía y multiplicadores",
     "arrowStrong": "ALTO",
     "arrowWeak": "BAJO",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Si pierdes más de tu saldo entras en DEUDA y termina la partida con efectos y títulos propios.",
-    "guideNote2": "Supera ¥20,000,000 netos para arruinar a la abuela y ver el final verdadero.",
+    "guideNote1": "Si pierdes más de tu saldo, quedas en deuda y termina la partida.",
     "guideStart": "¡A JUGAR!",
     "roles": {
       "pinzoro": "Pinzoro",

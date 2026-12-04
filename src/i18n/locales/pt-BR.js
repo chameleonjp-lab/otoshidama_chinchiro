@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "Multi",
-    "ruleFlat": "1x",
     "roundFmt": "Rodada {n}",
     "roundEnd": "Fim",
     "stake": "Aposta",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Editar",
     "nameKeep": "Manter",
-    "guideTitle": "Como Jogar",
+    "guideTitle": "Regras",
     "guideLead": "Vovó invicta vs. Neto!",
     "guideP1": "A Vovó tem lucro vitalício nos 8 jogos (Pachinko, Slots, Corridas, Cassino, FX, Loteria).",
     "guideP2": "Desafie-a no Chinchiro 50-50 com seus ¥3.000 iniciais e prove sua sorte!",
-    "guideModeTitle": "Regra de pagamento",
-    "guideModeMult": "Multiplicador",
-    "guideModeFlat": "1x Fixo",
     "guideRolesTitle": "Força das mãos e multiplicadores",
     "arrowStrong": "FORTE",
     "arrowWeak": "FRACO",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Perder além do saldo gera DÍVIDA e encerra o jogo com efeitos e títulos exclusivos.",
-    "guideNote2": "Ultrapasse ¥20.000.000 de lucro líquido para falir a Vovó e ver o final verdadeiro!",
+    "guideNote1": "Se perder mais do que seu saldo, você fica em dívida e a partida termina.",
     "guideStart": "VAMOS JOGAR!",
     "roles": {
       "pinzoro": "Pinzoro",

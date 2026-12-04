@@ -114,9 +114,8 @@ dialog p{margin:0 0 8px}
 .role-list li strong{white-space:nowrap;flex-shrink:0;color:#d61f3c}
 .guide-notes{margin:8px 0 10px;padding-left:18px;display:grid;gap:5px}
 .guide-notes li{font-size:13px;line-height:1.5}
-.mode-switch span,.fx-demo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-demo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .custom-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.mode-btn{white-space:nowrap;font-size:12.5px;padding:7px 6px}
 .fx-demo-btns{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .fx-demo-btns button{white-space:nowrap;font-size:12px;padding:7px 6px}
 

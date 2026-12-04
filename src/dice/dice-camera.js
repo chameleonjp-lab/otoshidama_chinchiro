@@ -46,6 +46,8 @@ export function createThrowCamera(camera){
       if(extent>.87)flightLimit=Math.min(flightLimit,.958/(extent+.080*growth));
       const change=(flightLimit-guard)*(1-Math.exp(-dt/.065));
       guard+=Math.max(-.86*dt,change);
+      // The higher pickup can reach the border before the eased zoom catches up.
+      if(extent>0)guard=Math.min(guard,.965/extent);
       zoom=Math.min(zoom,guard);apply();
     }
     return motion===null;

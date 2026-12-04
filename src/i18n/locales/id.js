@@ -35,7 +35,6 @@ export default {
       "allin": "ALL IN"
     },
     "ruleMult": "Kali",
-    "ruleFlat": "1x",
     "roundFmt": "Ronde {n}",
     "roundEnd": "Selesai",
     "stake": "Taruhan",
@@ -132,13 +131,10 @@ export default {
     "nameSave": "OK",
     "nameEdit": "Ubah",
     "nameKeep": "Tetap",
-    "guideTitle": "Cara Bermain",
+    "guideTitle": "Aturan",
     "guideLead": "Nenek Legendaris vs Cucu!",
     "guideP1": "Nenek selalu profit di 8 jenis permainan. Tantang dia di Chinchiro 50-50 mulai dari ¥3.000!",
     "guideP2": "Buktikan keberuntunganmu dengan dadu.",
-    "guideModeTitle": "Aturan Bayaran",
-    "guideModeMult": "Pengali",
-    "guideModeFlat": "1x Tetap",
     "guideRolesTitle": "Urutan Dadu & Pengali",
     "arrowStrong": "KUAT",
     "arrowWeak": "LEMAH",
@@ -174,8 +170,7 @@ export default {
         "2x Pay"
       ]
     ],
-    "guideNote1": "Kalah melebihi saldo akan masuk UTANG dan memicu efek & gelar khusus.",
-    "guideNote2": "Raih untung bersih ¥20.000.000 untuk membangkrutkan Nenek!",
+    "guideNote1": "Jika jumlah kekalahan melebihi saldomu, kamu akan berutang dan permainan berakhir.",
     "guideStart": "AYO MAIN!",
     "roles": {
       "pinzoro": "Pinzoro",
