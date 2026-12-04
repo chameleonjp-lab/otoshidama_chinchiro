@@ -1,7 +1,12 @@
 :root{--ink:#1b201e;--paper:#fff6de;--sun:#f6cb4c;--red:#b83229;--sea:#194c54;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:16px;font-weight:700}
 *{box-sizing:border-box}
+html,body,dialog,.duet,.speech{touch-action:pan-y;overscroll-behavior:none}
+body,dialog{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+button,input{touch-action:pan-y}
+.controls button,.top-actions button,#pushJudgeBtn,.arena{touch-action:none}
+input{-webkit-user-select:text;user-select:text}
 body{margin:0;min-height:100svh;background-color:var(--sun);background-image:radial-gradient(#8c631e55 .85px,transparent .95px);background-size:5px 5px;transition:background-color .35s}
-button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #1860b2;outline-offset:2px}button:disabled{opacity:.48;cursor:default}button[hidden],[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #1860b2;outline-offset:2px}button:disabled{opacity:.48;cursor:default}button[hidden],[hidden]{display:none!important}
 .help,.leave,.all,.dialog-title button{background:var(--paper);border:2px solid var(--ink);box-shadow:2px 2px var(--ink);padding:7px 14px;font-size:15px;font-weight:900}.help{border-radius:40px}
 .rate-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:2px solid var(--ink);background:#fff9e6;color:var(--ink);font-size:12px;font-weight:1000;letter-spacing:.04em}
 .rule-pill{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--red);color:#fff9e6;font-weight:900}

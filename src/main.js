@@ -3,6 +3,7 @@ import { el, ui } from './ui/elements.js';
 import { fmtYen, yen, yenSigned } from './ui/money.js';
 import { renderScore } from './ui/score.js';
 import { translateScreen } from './ui/translations.js';
+import { installTouchControls } from './ui/touch-controls.js';
 import { bindWagerButton } from './ui/wager-buttons.js';
 import { createDiceScene } from './dice/dice.js';
 import { createSound } from './audio/sound.js';
@@ -19,6 +20,8 @@ import {
 import { selectTitle } from './game/titles.js';
 import { pickFxPattern } from './effects/fx-director.js';
 import { LANGUAGES, getLang, setLang, t, tRoleName, tDebtLabel, tRoundDialogue, tEndDialogue, tSpeech } from './i18n/index.js';
+
+installTouchControls(document, window);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
