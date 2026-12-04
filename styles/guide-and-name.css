@@ -1,0 +1,77 @@
+/* === GUIDE ROLE STRENGTH WIDENING UPWARD ARROW === */
+.role-strength-wrap{display:flex;align-items:stretch;gap:8px;margin:6px 0 10px}
+.strength-arrow{flex:0 0 32px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;padding:1px 0}
+.strength-arrow svg{width:32px;flex:1 1 auto;min-height:110px;display:block;overflow:visible}
+.strength-arrow .arrow-top{font-size:11px;font-weight:900;line-height:1;padding:2px 4px;background:#ff2244;color:#ffee00;border:2px solid #0a0a0a;border-radius:4px}
+.strength-arrow .arrow-bot{font-size:10px;font-weight:900;line-height:1;padding:1px 4px;background:#495057;color:#ffffff;border:2px solid #0a0a0a;border-radius:4px}
+.role-strength-wrap .role-list{flex:1 1 auto;min-width:0;margin:0;padding-left:0;list-style:none}
+
+/* === SCORE SCREEN PLAYER NAME STAMP (AMERICAN COMIC) === */
+.end-name-box{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;margin:4px 0;min-height:46px;
+}
+.end-name-form{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:min(100%,280px);
+}
+.end-name-form input{
+  flex:1 1 auto;min-width:0;
+  padding:6px 10px;
+  font-family:"Zen Maru Gothic",sans-serif;font-size:14px;font-weight:900;
+  color:#0a0a0a;background:#fffef2;
+  border:3px solid #0a0a0a;border-radius:8px;
+  box-shadow:3px 3px 0 #0a0a0a;
+  outline:none;
+}
+.end-name-form input:focus{border-color:#ffee00;box-shadow:3px 3px 0 #ff2244}
+.name-btn{
+  flex:0 0 auto;white-space:nowrap;
+  padding:6px 12px;cursor:pointer;
+  font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-size:12.5px;font-weight:900;
+  border:3px solid #0a0a0a;border-radius:8px;
+  box-shadow:3px 3px 0 #0a0a0a;
+}
+.name-btn-ok{background:#ff2244;color:#ffee00}
+.name-btn-edit{background:#ffee00;color:#0a0a0a}
+.name-btn-keep{background:#00ccff;color:#0a0a0a}
+.name-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a0a0a}
+
+.end-name-printed{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:4px 14px;
+  background:var(--end-sub,#1b2028);
+  border:3px solid var(--end-border,#ffee00);
+  box-shadow:4px 4px 0 #0a0a0a;
+  transform:skew(-6deg);
+  max-width:100%;
+  animation:name-stamp-pop .26s cubic-bezier(.16,.95,.25,1.18) both;
+}
+.end-name-tag{
+  font-family:"Bangers","Impact",sans-serif;font-size:12px;letter-spacing:.12em;
+  padding:1px 6px;background:#ff2244;color:#ffee00;
+  border:2px solid #0a0a0a;flex-shrink:0;
+}
+.end-name-printed strong{
+  font-family:"Dela Gothic One","Mochiy Pop One","Bangers",sans-serif;
+  font-size:clamp(18px,5.2vw,26px);line-height:1.15;letter-spacing:.04em;
+  color:var(--end-accent,#ffee00);
+  paint-order:stroke fill;
+  -webkit-text-stroke:2.5px #0a0a0a;
+  text-shadow:3px 3px 0 #0a0a0a;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68vw;
+}
+.end-name-actions{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.end-name-form[hidden],.end-name-printed[hidden],.end-name-actions[hidden]{display:none!important}
+@keyframes name-stamp-pop{
+  0%{opacity:0;transform:skew(-6deg) scale(1.28)}
+  100%{opacity:1;transform:skew(-6deg) scale(1)}
+}
+
+/* === DYNAMIC LONG-NUMBER SCALING (ZERO HORIZONTAL OVERFLOW ON 375px) === */
+.fx-stage .result-banner[data-long="1"] strong{font-size:clamp(20px,6.2vw,58px)!important}
+.fx-stage .money-pop[data-long="1"]{font-size:clamp(18px,5.2vw,42px)!important;padding:6px 14px!important}
+.stamp{font-size:clamp(11px,3.1vw,14.5px)!important}
+
