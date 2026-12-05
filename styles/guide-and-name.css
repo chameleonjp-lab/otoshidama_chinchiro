@@ -91,3 +91,7 @@
   .play[data-screen=score] .duet{min-height:0;overflow-y:auto}
 }
 .home-top #homeRanking{margin-inline-start:auto;text-decoration:none}
+#guide:lang(ja) :is(.guide-lead,#guideP1,#guideP2,#guideRolesTitle,.guide-notes li){
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
