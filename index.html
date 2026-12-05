@@ -76,7 +76,7 @@
         <div class="end-name-box" id="endNameBox">
           <p id="registrationStatus" role="status" hidden></p>
           <div class="end-name-form" id="playerNameForm">
-            <input id="playerNameInput" type="text" maxlength="16" placeholder="名前を入力" autocomplete="nickname" aria-label="プレイヤー名">
+            <input id="playerNameInput" type="text" maxlength="16" placeholder="ランキング名（任意）" autocomplete="nickname" aria-label="ランキング名（任意）">
             <button type="button" id="playerNameSave" class="name-btn name-btn-ok">決定</button>
           </div>
           <div class="end-name-printed" id="playerNamePrinted" hidden>
@@ -85,7 +85,7 @@
           </div>
           <div class="end-name-actions" id="playerNameActions" hidden>
             <button type="button" id="playerNameEdit" class="name-btn name-btn-edit">修正</button>
-            <button type="button" id="playerNameKeep" class="name-btn name-btn-keep">修正無し</button>
+            <button type="button" id="playerNameKeep" class="name-btn name-btn-keep">この名前で登録</button>
           </div>
         </div>
         <div class="record">
@@ -105,7 +105,7 @@
             <div><dt id="lblLossMoney">負け金合計</dt><dd id="lossMoney">0円</dd></div>
             <div><dt id="lblNetMoney">最終精算</dt><dd id="netMoney">±0円</dd></div>
           </dl>
-          <p class="end-foot"><a id="resultRanking" href="https://chameleonjp-lab.github.io/chameleonjp_lab/ranking.html?game=otoshidama_chinchiro" target="_blank" rel="noopener noreferrer">ランキング</a><span id="endDate"></span></p>
+          <p class="end-foot"><span id="endFootTitle">お年玉チンチロ</span><span id="endDate"></span></p>
         </div>
       </div>
       <span id="wins" hidden></span><span id="losses" hidden></span><span id="draws" hidden></span>
@@ -133,7 +133,7 @@
         </div></div>
       </div>
       <p id="hint" role="status" hidden></p>
-      <div class="actions"><button class="primary" id="act">100円でサイコロを振る</button><button class="leave" id="finish" hidden>持ち帰る</button></div>
+      <div class="actions"><button class="primary" id="act">100円でサイコロを振る</button><button class="leave" id="finish" hidden>持ち帰る</button><a id="resultRanking" class="leave" hidden href="https://chameleonjp-lab.github.io/chameleonjp_lab/ranking.html?game=otoshidama_chinchiro" target="_blank" rel="noopener noreferrer">ランキング</a></div>
     </div>
   </div>
 </section>

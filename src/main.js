@@ -393,7 +393,7 @@ function syncVisualThemes(currentWager) {
   ui.play.dataset.rate = tier;
   ui.ratePill.textContent = rateLabel(tier);
   ui.ratePill.hidden = state === 'end';
-  ui.resultShare.hidden = state !== 'end';
+  ui.resultShare.hidden = ui.resultRanking.hidden = state !== 'end';
   const zone = streak >= 10 ? 'legend' : streak >= 8 ? 'god' : streak >= 5 ? 'dragon' : streak >= 3 ? 'hot' : 'none';
   ui.play.dataset.zone = zone;
   return tier;

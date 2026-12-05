@@ -15,7 +15,7 @@ test('a failed start and confirmed result recover after a reload in the right or
   const calls = [];
   const online = createRankingClient({storage, send:async(name,args)=>{calls.push([name,args]);return true;}});
   await Promise.all([online.retry(),online.retry()]);
-  assert.deepEqual(calls.map(c=>c[0]),['lab_record_play_start_v1','chinchiro_finish_v1']);
+  assert.deepEqual(calls.map(c=>c[0]),['chinchiro_start_v1','chinchiro_finish_v1']);
   assert.equal(calls[1][1].p_loss,'-1000');
   assert.equal(calls[1][1].p_play_id,id);
   assert.equal(data.size,0);

@@ -53,11 +53,20 @@ export function translateScreen() {
   if (ui.lblWinMoney) ui.lblWinMoney.textContent = t('winMoney');
   if (ui.lblLossMoney) ui.lblLossMoney.textContent = t('lossMoney');
   if (ui.lblNetMoney) ui.lblNetMoney.textContent = t('netMoney');
-  ui.homeRanking.textContent = ui.resultRanking.textContent = t('ranking');
+  ui.endFootTitle.textContent = t('docTitle');
+  for (const link of [ui.homeRanking, ui.resultRanking]) {
+    link.textContent = t('ranking');
+    const destination = new URL(link.href);
+    destination.searchParams.set('lang', ({'zh-CN':'zh-Hans','zh-TW':'zh-Hant'})[code] || code);
+    link.href = destination.href;
+  }
   ui.resultShare.textContent = t('shareResult');
   if (ui.pushSmall) ui.pushSmall.textContent = t('pushSmall');
   if (ui.pushMain) ui.pushMain.textContent = t('pushMain');
-  if (ui.playerNameInput) ui.playerNameInput.placeholder = t('namePlaceholder');
+  if (ui.playerNameInput) {
+    ui.playerNameInput.placeholder = t('namePlaceholder');
+    ui.playerNameInput.setAttribute('aria-label', t('namePlaceholder'));
+  }
   if (ui.playerNameSave) ui.playerNameSave.textContent = t('nameSave');
   if (ui.playerNameEdit) ui.playerNameEdit.textContent = t('nameEdit');
   if (ui.playerNameKeep) ui.playerNameKeep.textContent = t('nameKeep');

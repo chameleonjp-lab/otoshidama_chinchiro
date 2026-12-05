@@ -1,6 +1,5 @@
 export const gameSlug = 'otoshidama_chinchiro';
 export const gameUrl = 'https://chameleonjp-lab.github.io/' + gameSlug + '/';
-export const rankingUrl = 'https://chameleonjp-lab.github.io/chameleonjp_lab/ranking.html?game=' + gameSlug;
 const endpoint = 'https://mlpnjgezrnhdxsxolyzj.supabase.co/rest/v1/rpc/';
 const publishableKey = 'sb_publishable_drzcy0v97knU6FgjqSgBHw_0A9XPdFM';
 
@@ -10,6 +9,7 @@ export function shareUrl(title, settlement) {
 }
 
 async function request(name, args) {
+  if (location.origin !== new URL(gameUrl).origin) return false;
   const response = await fetch(endpoint + name, {
     method: 'POST', credentials: 'omit', redirect: 'error', keepalive: true,
     headers: { apikey: publishableKey, 'content-type': 'application/json' },
@@ -35,7 +35,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     const operation = (async () => {
       const start = key.startsWith('start.');
       if (!start && !await deliver('start.' + value.p_play_id)) return false;
-      if (!await send(start ? 'lab_record_play_start_v1' : 'chinchiro_finish_v1', value)) return false;
+      if (!await send(start ? 'chinchiro_start_v1' : 'chinchiro_finish_v1', value)) return false;
       pending.delete(key);
       try { storage?.removeItem(prefix + key); } catch {}
       return true;
@@ -58,7 +58,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
   return {
     start() {
       const id = newId();
-      remember('start.' + id, { p_play_id: id, p_game_slug: gameSlug });
+      remember('start.' + id, { p_play_id: id });
       void deliver('start.' + id);
       return id;
     },

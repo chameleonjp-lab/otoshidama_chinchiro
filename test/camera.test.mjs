@@ -44,3 +44,21 @@ test('a fast pickup keeps the entire die inside the throw frame', () => {
     }
   }
 });
+
+test('a new throw starts at the displayed zoom even after an unusually wide flight', () => {
+  const camera = new OrthographicCamera(-4,4,4,-4,.1,40);
+  const movement = createThrowCamera(camera);
+  const die = {position:new Vector3(0,1,0),quaternion:new Quaternion()};
+  movement.begin(65,0.65);
+  for (let i=0;i<90;i++) movement.advance(1/60,[die]);
+  const before = camera.zoom;
+  movement.beginThrow([new Float32Array([0,7,-1.5,0,0,0,1,0,0,0])]);
+  movement.advance(0,[die],true);
+  assert.equal(camera.zoom,before);
+  let last = before;
+  for(let i=0;i<120;i++){
+    movement.advance(1/60,[die],true);
+    assert.ok(Math.abs(last-camera.zoom)<0.03);
+    last=camera.zoom;
+  }
+});

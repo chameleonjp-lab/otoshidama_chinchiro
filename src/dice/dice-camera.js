@@ -28,7 +28,7 @@ export function createThrowCamera(camera){
   // each rotating die in a sphere so its face orientation cannot change the crop.
   function beginThrow(frames) {
     const a=radians(65), radius=EDGE*Math.sqrt(3)/2;
-    let extent=1;
+    let extent=.001;
     for(const frame of frames) {
       for(let i=0;i<frame.length;i+=10) {
         const vertical=(frame[i+1]-2.04)*Math.cos(a)-frame[i+2]*Math.sin(a);
