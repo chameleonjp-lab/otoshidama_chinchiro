@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "순위",
+    "shareResult": "X에 공유",
+    "registering": "등록 중…",
+    "registered": "순위에 등록했어요.",
+    "pendingResult": "전송 대기 중이에요.",
+    "retrySubmit": "다시 전송",
     "titleA": "세뱃돈",
     "titleB": "친치로",
     "docTitle": "세뱃돈 친치로",

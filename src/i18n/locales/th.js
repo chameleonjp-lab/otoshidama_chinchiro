@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "อันดับ",
+    "shareResult": "แชร์บน X",
+    "registering": "กำลังบันทึก…",
+    "registered": "บันทึกผลแล้ว",
+    "pendingResult": "กำลังรอส่ง",
+    "retrySubmit": "ลองอีกครั้ง",
     "titleA": "โอโตชิดามะ",
     "titleB": "ชินจิโระ",
     "docTitle": "โอโตชิดามะ ชินจิโระ",

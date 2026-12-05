@@ -53,7 +53,8 @@ export function translateScreen() {
   if (ui.lblWinMoney) ui.lblWinMoney.textContent = t('winMoney');
   if (ui.lblLossMoney) ui.lblLossMoney.textContent = t('lossMoney');
   if (ui.lblNetMoney) ui.lblNetMoney.textContent = t('netMoney');
-  if (ui.endFootTitle) ui.endFootTitle.textContent = t('docTitle');
+  ui.homeRanking.textContent = ui.resultRanking.textContent = t('ranking');
+  ui.resultShare.textContent = t('shareResult');
   if (ui.pushSmall) ui.pushSmall.textContent = t('pushSmall');
   if (ui.pushMain) ui.pushMain.textContent = t('pushMain');
   if (ui.playerNameInput) ui.playerNameInput.placeholder = t('namePlaceholder');
@@ -81,7 +82,9 @@ export function translateScreen() {
       const sp = document.createElement('span');
       const b = document.createElement('b');
       b.textContent = nm;
-      sp.append(b, document.createTextNode(desc));
+      const explanation = document.createElement('span');
+      explanation.textContent = desc;
+      sp.append(b, explanation);
       const st = document.createElement('strong');
       st.textContent = mult;
       li.append(sp, st);

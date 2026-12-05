@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "Sıralama",
+    "shareResult": "X’te paylaş",
+    "registering": "Kaydediliyor…",
+    "registered": "Sonuç kaydedildi.",
+    "pendingResult": "Gönderim bekleniyor.",
+    "retrySubmit": "Tekrar dene",
     "titleA": "OTOSHIDAMA",
     "titleB": "CHINCHIRO",
     "docTitle": "Otoshidama Chinchiro",

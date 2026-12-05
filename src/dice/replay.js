@@ -96,7 +96,7 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
       const { result, angle, frames, releaseSteps, recordedImpacts, turnStart, turnEnd, offsets } = record(simulation, previous);
       const firstRelease = Math.min(...releaseSteps);
       const lastRelease = releaseSteps.length ? Math.max(...releaseSteps) : Infinity;
-      framing.begin(65);
+      framing.beginThrow(frames);
       canvas.setAttribute('aria-label', '3個のサイコロを振っています');
 
       async function play() {
@@ -153,7 +153,7 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
                   settled = true;
                   framing.rest(angle, display);
                 }
-                framing.advance(dt * Math.max(0.15, timeScale), display, true);
+                framing.advance(dt * Math.max(0.15, timeScale), display, !settled);
                 draw();
               }
               requestAnimationFrame(frame);

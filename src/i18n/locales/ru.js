@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "Рейтинг",
+    "shareResult": "В X",
+    "registering": "Сохранение…",
+    "registered": "Результат записан.",
+    "pendingResult": "Ожидает отправки.",
+    "retrySubmit": "Повторить",
     "titleA": "ОТОСИДАМА",
     "titleB": "ТИНТИРО",
     "docTitle": "Отосидама Тинтиро",

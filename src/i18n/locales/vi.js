@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "Xếp hạng",
+    "shareResult": "Chia sẻ lên X",
+    "registering": "Đang lưu…",
+    "registered": "Đã ghi nhận kết quả.",
+    "pendingResult": "Đang chờ gửi.",
+    "retrySubmit": "Thử lại",
     "titleA": "OTOSHIDAMA",
     "titleB": "CHINCHIRO",
     "docTitle": "Otoshidama Chinchiro",

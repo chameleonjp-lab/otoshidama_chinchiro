@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "排行榜",
+    "shareResult": "分享到 X",
+    "registering": "正在保存…",
+    "registered": "成绩已登记。",
+    "pendingResult": "等待发送，可重试。",
+    "retrySubmit": "重试",
     "titleA": "压岁钱",
     "titleB": "掷骰子",
     "docTitle": "压岁钱掷骰子",

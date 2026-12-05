@@ -47,7 +47,7 @@ test('a physically invalid roll does not read a result byte', async t => {
     if (descriptor) Object.defineProperty(globalThis, 'requestAnimationFrame', descriptor);
     else delete globalThis.requestAnimationFrame;
   });
-  const roll = replay.player({ simulation: sim, display, framing: { begin(){}, advance:()=>true, rest(){} },
+  const roll = replay.player({ simulation: sim, display, framing: { beginThrow(){}, advance:()=>true, rest(){} },
     glow: {clear(){}}, canvas: {setAttribute(){}}, draw(){} });
   const result = roll();
   let time = 0;

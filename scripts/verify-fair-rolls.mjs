@@ -39,7 +39,7 @@ let label, priorPose, firstFrame, nextFrame;
 globalThis.requestAnimationFrame = callback => { nextFrame = callback; };
 const roll = replay.player({
   simulation, display,
-  framing: { begin() {}, advance: () => true, rest() {} },
+  framing: { beginThrow() {}, advance: () => true, rest() {} },
   glow: { clear() {} },
   canvas: { setAttribute(key, value) { if (key === 'aria-label') label = value; } },
   draw() {

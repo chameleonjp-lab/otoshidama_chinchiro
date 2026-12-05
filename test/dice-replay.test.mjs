@@ -25,7 +25,7 @@ test('the throw waits for its cue and plays contacts during the recorded roll', 
 
   const roll = replay.player({
     simulation, display,
-    framing: { begin() {}, advance: () => true, rest() { events.push('rest'); } },
+    framing: { beginThrow() {}, advance: () => true, rest() { events.push('rest'); } },
     canvas: { setAttribute() {} }, glow: { clear() {} }, draw() {}
   });
   let releaseCue;

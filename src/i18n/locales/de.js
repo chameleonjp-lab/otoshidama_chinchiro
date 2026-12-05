@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "Rangliste",
+    "shareResult": "Auf X teilen",
+    "registering": "Wird gespeichert…",
+    "registered": "Ergebnis eingetragen.",
+    "pendingResult": "Übertragung ausstehend.",
+    "retrySubmit": "Erneut senden",
     "titleA": "OTOSHIDAMA",
     "titleB": "CHINCHIRO",
     "docTitle": "Otoshidama Chinchiro",

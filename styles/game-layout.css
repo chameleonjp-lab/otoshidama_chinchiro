@@ -221,3 +221,13 @@ h1 span{color:#ff2244;-webkit-text-stroke:2.2px #0a0a0a}
   .play[data-screen=match] .panel{min-height:0}
   .panel>.duet,.panel>.speech{min-height:0;overflow-y:auto}
 }
+
+/* The throw area keeps its height when stamps, dialogue and controls change. */
+@media (orientation:portrait) {
+  .play[data-screen=match]{min-height:0}
+  .play[data-screen=match] .stage{flex:0 0 clamp(210px,47%,580px);min-height:0}
+  .play[data-screen=match] .arena{min-height:0}
+  .play[data-screen=match] .panel{flex:1 1 0;min-height:0}
+  .play[data-screen=match] .panel>:is(.duet,.speech){flex:1 1 auto;min-height:0;overflow-y:auto}
+  .play[data-screen=match] .controls{margin-top:auto}
+}

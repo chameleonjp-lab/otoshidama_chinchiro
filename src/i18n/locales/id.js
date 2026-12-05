@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "Peringkat",
+    "shareResult": "Bagikan ke X",
+    "registering": "Menyimpan…",
+    "registered": "Hasil terdaftar.",
+    "pendingResult": "Menunggu pengiriman.",
+    "retrySubmit": "Coba lagi",
     "titleA": "OTOSHIDAMA",
     "titleB": "CHINCHIRO",
     "docTitle": "Otoshidama Chinchiro",
