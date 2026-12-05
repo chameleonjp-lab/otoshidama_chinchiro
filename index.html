@@ -35,6 +35,7 @@
 <section id="homeScreen" class="home-screen" aria-label="ホーム画面">
   <div class="home-top">
     <button type="button" id="langBtn" class="lang-btn">🌏language</button>
+    <a id="homeRanking" class="lang-btn" href="https://chameleonjp-lab.github.io/chameleonjp_lab/ranking.html?game=otoshidama_chinchiro" target="_blank" rel="noopener noreferrer">ランキング</a>
   </div>
   <div class="home-inner">
     <div class="home-hero">
@@ -50,7 +51,7 @@
   <div class="lang-grid" id="langGrid"></div>
 </dialog>
 <main class="page" id="gamePage" hidden><p class="visually-hidden" id="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
-<header><h1 id="gameTitle"><span id="gameTitleA">お年玉</span><em id="gameTitleB">チンチロ</em></h1><div class="top-actions"><span class="rate-pill" id="ratePill">小遣い</span><button class="help" id="sound" aria-pressed="true">音あり</button><button class="help" id="help">ルール</button></div></header>
+<header><h1 id="gameTitle"><span id="gameTitleA">お年玉</span><em id="gameTitleB">チンチロ</em></h1><div class="top-actions"><span class="rate-pill" id="ratePill">小遣い</span><a id="resultShare" class="rate-pill" target="_blank" rel="noopener noreferrer" hidden>Xシェア</a><button class="help" id="sound" aria-pressed="true">音あり</button><button class="help" id="help">ルール</button></div></header>
 <section id="play" class="play" data-rate="low" data-zone="none" aria-label="チンチロの勝負">
   <div class="stage">
     <div class="wallet">
@@ -73,8 +74,9 @@
           <p id="endDelta" class="end-delta">初期3,000円から ±0円</p>
         </div>
         <div class="end-name-box" id="endNameBox">
+          <p id="registrationStatus" role="status" hidden></p>
           <div class="end-name-form" id="playerNameForm">
-            <input id="playerNameInput" type="text" maxlength="16" placeholder="名前を入力" autocomplete="nickname" aria-label="プレイヤー名">
+            <input id="playerNameInput" type="text" maxlength="16" placeholder="ランキング名（任意）" autocomplete="nickname" aria-label="ランキング名（任意）">
             <button type="button" id="playerNameSave" class="name-btn name-btn-ok">決定</button>
           </div>
           <div class="end-name-printed" id="playerNamePrinted" hidden>
@@ -83,7 +85,7 @@
           </div>
           <div class="end-name-actions" id="playerNameActions" hidden>
             <button type="button" id="playerNameEdit" class="name-btn name-btn-edit">修正</button>
-            <button type="button" id="playerNameKeep" class="name-btn name-btn-keep">修正無し</button>
+            <button type="button" id="playerNameKeep" class="name-btn name-btn-keep">この名前で登録</button>
           </div>
         </div>
         <div class="record">
@@ -131,17 +133,17 @@
         </div></div>
       </div>
       <p id="hint" role="status" hidden></p>
-      <div class="actions"><button class="primary" id="act">100円でサイコロを振る</button><button class="leave" id="finish" hidden>持ち帰る</button></div>
+      <div class="actions"><button class="primary" id="act">100円でサイコロを振る</button><button class="leave" id="finish" hidden>持ち帰る</button><a id="resultRanking" class="leave" hidden href="https://chameleonjp-lab.github.io/chameleonjp_lab/ranking.html?game=otoshidama_chinchiro" target="_blank" rel="noopener noreferrer">ランキング</a></div>
     </div>
   </div>
 </section>
 </main>
 <dialog id="guide">
   <div class="dialog-title"><h2 id="guideTitle">ルール</h2><button id="close" aria-label="閉じる">×</button></div>
-  <p class="guide-lead"><strong id="guideLead">伝説のギャンブラーお婆ちゃん vs 才能を証明したい孫！</strong></p>
-  <p id="guideP1">お婆ちゃんはパチンコ・スロット・競馬・競艇・競輪・カジノ・FX・宝くじの<strong>8種目すべてで生涯収支プラス</strong>。</p>
-  <p id="guideP2">期待値が効く勝負では敵わないからこそ、完全五分五分のチンチロで運勝負を挑み、初期<strong>3,000円</strong>のお年玉を増やして才能を証明しよう。</p>
-  <h3 id="guideRolesTitle">役の強さと倍付け配当（双方対称）</h3>
+  <p class="guide-lead"><strong id="guideLead">伝説のギャンブラーお婆ちゃんに、<wbr>孫が運勝負を挑む！</strong></p>
+  <p id="guideP1">パチンコ・スロット・競馬・競艇・<wbr>競輪・カジノ・FX・宝くじ。<wbr>お婆ちゃんは8種目すべてで<wbr>生涯収支がプラス。</p>
+  <p id="guideP2">孫の元手は<wbr>お年玉の3,000円。<wbr>勝つ条件はふたりとも同じ。<wbr>チンチロでお年玉を増やし、<wbr>運のよさを証明しよう。</p>
+  <h3 id="guideRolesTitle">役の強さと配当<wbr>（孫もお婆ちゃんも同じ）</h3>
   <div class="role-strength-wrap">
     <div class="strength-arrow" aria-hidden="true">
       <span class="arrow-top" id="arrowStrong">強</span>
@@ -168,8 +170,8 @@
     </ol>
   </div>
   <ul class="guide-notes" id="guideNotes">
-    <li>倍付け負けで所持金を超えると<strong>借金（マイナス収支）確定</strong>で勝負終了。</li>
-    <li>※このゲームでは「親の優位ルール」および「即勝ち・即負け」は対象外とし、双方必ず振って比較する完全公平（五分五分）ルールを採用しています。</li>
+    <li>負けたときの支払いが所持金を超えると、借金を抱えて勝負終了。</li>
+    <li>親が有利になる決まりや、<wbr>振っただけで勝敗が決まる役はありません。<wbr>孫とお婆ちゃんの役を比べ、<wbr>強いほうが勝ち。<wbr>同じ強さなら引き分けです。</li>
   </ul>
   <button class="primary" id="understood">勝負を始める！</button>
 </dialog>

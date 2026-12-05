@@ -95,11 +95,22 @@ const locales = Object.freeze({
   'th': th
 });
 
-let currentLang = 'ja';
+function supportedLanguage(value) {
+  if (!value) return null;
+  const lang = value.toLowerCase();
+  if (lang.startsWith('zh')) return /hant|tw|hk|mo/.test(lang) ? 'zh-TW' : 'zh-CN';
+  if (lang.split('-')[0] === 'pt') return 'pt-BR';
+  return LANGUAGES.find(item => item.code.toLowerCase() === lang.split('-')[0])?.code || null;
+}
+let currentLang = supportedLanguage(globalThis.navigator?.language) || 'ja';
 try {
   const saved = localStorage.getItem('otoshidama.lang');
   if (saved && Object.hasOwn(locales, saved)) currentLang = saved;
 } catch {}
+if (globalThis.location) {
+  const requested = supportedLanguage(new URLSearchParams(location.search).get('lang'));
+  if (requested) currentLang = requested;
+}
 
 export function getLang() { return currentLang; }
 

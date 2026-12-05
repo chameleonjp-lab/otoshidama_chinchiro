@@ -1,5 +1,11 @@
 export default {
   "messages": {
+    "ranking": "ランキング",
+    "shareResult": "Xシェア",
+    "registering": "登録中…",
+    "registered": "ランキングに登録しました。",
+    "pendingResult": "送信待ちです。再送できます。",
+    "retrySubmit": "再送",
     "titleA": "お年玉",
     "titleB": "チンチロ",
     "docTitle": "お年玉チンチロ",
@@ -127,15 +133,15 @@ export default {
     "winMoney": "勝ち金合計",
     "lossMoney": "負け金合計",
     "netMoney": "最終精算",
-    "namePlaceholder": "名前を入力",
+    "namePlaceholder": "ランキング名（任意）",
     "nameSave": "決定",
     "nameEdit": "修正",
-    "nameKeep": "修正無し",
+    "nameKeep": "この名前で登録",
     "guideTitle": "ルール",
-    "guideLead": "伝説のギャンブラーお婆ちゃん vs 才能を証明したい孫！",
-    "guideP1": "お婆ちゃんはパチンコ・スロット・競馬・競艇・競輪・カジノ・FX・宝くじの8種目すべてで生涯収支プラス。",
-    "guideP2": "期待値が効く勝負では敵わないからこそ、完全五分五分のチンチロで運勝負を挑み、初期3,000円のお年玉を増やして才能を証明しよう。",
-    "guideRolesTitle": "役の強さと倍付け配当（双方対称）",
+    "guideLead": "伝説のギャンブラーお婆ちゃんに、\u200b孫が運勝負を挑む！",
+    "guideP1": "パチンコ・スロット・競馬・競艇・\u200b競輪・カジノ・FX・宝くじ。\u200bお婆ちゃんは8種目すべてで\u200b生涯収支がプラス。",
+    "guideP2": "孫の元手は\u200bお年玉の3,000円。\u200b勝つ条件はふたりとも同じ。\u200bチンチロでお年玉を増やし、\u200b運のよさを証明しよう。",
+    "guideRolesTitle": "役の強さと配当\u200b（孫もお婆ちゃんも同じ）",
     "arrowStrong": "強",
     "arrowWeak": "弱",
     "guideRoles": [
@@ -170,7 +176,7 @@ export default {
         "2倍払い"
       ]
     ],
-    "guideNote1": "倍付け負けで所持金を超えると借金（マイナス収支）確定で勝負終了。",
+    "guideNote1": "負けたときの支払いが所持金を超えると、借金を抱えて勝負終了。",
     "guideStart": "勝負を始める！",
     "roles": {
       "pinzoro": "ピンゾロ",
@@ -190,7 +196,7 @@ export default {
       "d6": "千万級破滅借金",
       "d7": "億越え伝説借金"
     },
-    "guideNote3": "※このゲームでは「親の優位ルール」および「即勝ち・即負け」は対象外とし、双方必ず振って比較する完全公平（五分五分）ルールを採用しています。"
+    "guideNote3": "親が有利になる決まりや、\u200b振っただけで勝敗が決まる役はありません。\u200b孫とお婆ちゃんの役を比べ、\u200b強いほうが勝ち。\u200b同じ強さなら引き分けです。"
   },
   "speech": {
     "challenge": "{role}！ お婆ちゃん、これ超えられる？",

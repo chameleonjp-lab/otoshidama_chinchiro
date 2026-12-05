@@ -52,7 +52,7 @@ export function installTouchControls(doc, win) {
     edgeStart = x <= 20 || x >= win.innerWidth - 20 ? { x, y } : null;
     // Safari can claim a history swipe at touchdown. Keep native taps on
     // buttons and inputs at the edge; cancel their horizontal drag below.
-    if (edgeStart && !event.target.closest?.('button,input')) cancel(event);
+    if (edgeStart && !event.target.closest?.('a,button,input')) cancel(event);
   }, capture);
   doc.addEventListener('touchmove', event => {
     if (multipleFingers || event.touches.length > 1) {

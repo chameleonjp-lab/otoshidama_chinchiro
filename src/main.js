@@ -1,6 +1,7 @@
 import './audio/pachinko-fx.js';
 import { el, ui } from './ui/elements.js';
 import { fmtYen, yen, yenSigned } from './ui/money.js';
+import { createRankingClient, shareUrl } from './game/ranking.js';
 import { renderScore } from './ui/score.js';
 import { translateScreen } from './ui/translations.js';
 import { installTouchControls } from './ui/touch-controls.js';
@@ -46,6 +47,30 @@ let bankruptcy = false;
 let lastRateTier = 'low';
 let currentAllIn = false;
 let countAnimId = 0, bannerTimer = 0, smashTimer = 0, moneyTimer = 0, bankruptcyTimer = 0, fxEpoch = 0;
+let storage;
+try { storage = window.localStorage; } catch {}
+const ranking = createRankingClient({storage});
+let playId = null;
+let confirmedName = '';
+let sending = false;
+function startPlay() {
+  confirmedName = '';
+  sending = false;
+  ui.registrationStatus.hidden = true;
+  ui.playerNameEdit.hidden = false;
+  ui.playerNameKeep.textContent = t('nameKeep');
+  ui.playerNameSave.disabled = ui.playerNameKeep.disabled = false;
+  playId = ranking.start();
+}
+window.addEventListener('online', retryPending);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) retryPending(); });
+function retryPending() {
+  if (state === 'end' && confirmedName && !ui.registrationStatus.hidden && !sending) {
+    void commitPlayerName(confirmedName);
+  }
+  void ranking.retry();
+}
+void ranking.retry();
 let savedPlayerName = '';
 try { savedPlayerName = (localStorage.getItem('otoshidama.playerName') || '').trim(); } catch {}
 
@@ -367,6 +392,8 @@ function syncVisualThemes(currentWager) {
   const tier = state === 'end' ? 'low' : rateTierFor(currentWager ?? wager, purse);
   ui.play.dataset.rate = tier;
   ui.ratePill.textContent = rateLabel(tier);
+  ui.ratePill.hidden = state === 'end';
+  ui.resultShare.hidden = ui.resultRanking.hidden = state !== 'end';
   const zone = streak >= 10 ? 'legend' : streak >= 8 ? 'god' : streak >= 5 ? 'dragon' : streak >= 3 ? 'hot' : 'none';
   ui.play.dataset.zone = zone;
   return tier;
@@ -483,6 +510,7 @@ function end() {
   const debt = inDebt ? -purse : 0n;
   const dTier = debtTierFor(debt);
   renderScore({purse, bankruptcy, summary, titleObj, dTier});
+  ui.resultShare.href = shareUrl(ui.endHeading.textContent, t('netMoney') + ' ' + ui.netMoney.textContent);
   syncPlayerNameUI(savedPlayerName ? 'confirm' : 'input');
 
   showDuet(tEndDialogue(purse, summary, titleObj, endingDialogue(purse, summary, titleObj)));
@@ -786,6 +814,7 @@ ui.act.onclick = () => {
   } else if (state === 'end') {
     sound.ui('next');
     sound.stop();
+    startPlay();
     record = newRecord();
     streak = 0;
     loseStreak = 0;
@@ -817,19 +846,36 @@ ui.sound.onclick = () => {
 for (const ev of ['pointerdown', 'click', 'keydown']) document.addEventListener(ev, () => sound.activate(), { passive: true });
 syncSound();
 
-function commitPlayerName() {
-  const val = (ui.playerNameInput?.value || '').trim().slice(0, 16);
-  if (!val) {
+async function commitPlayerName(name = ui.playerNameInput.value) {
+  if (state !== 'end' || !playId || sending) return;
+  const val = confirmedName || name.normalize('NFKC').trim();
+  if (!val || [...val].length > 16 || /[\u0000-\u001f\u007f-\u009f]/u.test(val)) {
     sound.ui('error');
-    ui.playerNameInput?.focus?.();
+    ui.playerNameInput.focus();
     return;
   }
+  const id = playId;
+  sending = true;
+  confirmedName = val;
   savedPlayerName = val;
-  try { localStorage.setItem('otoshidama.playerName', savedPlayerName); } catch {}
-  sound.ui('next');
+  try { localStorage.setItem('otoshidama.playerName', val); } catch {}
   syncPlayerNameUI('stamped');
+  ui.registrationStatus.textContent = t('registering');
+  ui.registrationStatus.hidden = false;
+  ui.playerNameSave.disabled = ui.playerNameKeep.disabled = true;
+  const success = await ranking.finish(id, val, record);
+  if (playId !== id) return;
+  sending = false;
+  ui.registrationStatus.textContent = success ? t('registered') : t('pendingResult');
+  if (success) confirmedName = '';
+  else {
+    ui.playerNameKeep.textContent = t('retrySubmit');
+    ui.playerNameKeep.disabled = false;
+    ui.playerNameActions.hidden = false;
+    ui.playerNameEdit.hidden = true;
+  }
 }
-if (ui.playerNameSave) ui.playerNameSave.onclick = commitPlayerName;
+if (ui.playerNameSave) ui.playerNameSave.onclick = () => void commitPlayerName();
 if (ui.playerNameInput) {
   ui.playerNameInput.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.isComposing) {
@@ -846,10 +892,7 @@ if (ui.playerNameEdit) {
   };
 }
 if (ui.playerNameKeep) {
-  ui.playerNameKeep.onclick = () => {
-    sound.ui('next');
-    syncPlayerNameUI('stamped');
-  };
+  ui.playerNameKeep.onclick = () => void commitPlayerName(savedPlayerName);
 }
 
 el('help').onclick = () => { sound.ui('modalOpen'); ui.guide.showModal(); };
@@ -961,6 +1004,8 @@ if (ui.langClose) {
 }
 if (ui.startGameBtn) {
   ui.startGameBtn.onclick = () => {
+    if (ui.homeScreen.hidden) return;
+    if (scene) startPlay();
     sound.activate();
     sound.ui('act', { rateTier: 'high' });
     if (ui.homeScreen) ui.homeScreen.hidden = true;
@@ -978,7 +1023,7 @@ if (ui.startGameBtn) {
 document.addEventListener('keydown', e => {
   if (e.isComposing) return;
   const tag = (e.target?.tagName || '').toUpperCase();
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (['INPUT', 'TEXTAREA', 'A', 'BUTTON'].includes(tag)) return;
   if (ui.guide?.open || ui.langDialog?.open) return;
   if (ui.homeScreen && !ui.homeScreen.hidden) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ui.startGameBtn?.onclick?.(); }

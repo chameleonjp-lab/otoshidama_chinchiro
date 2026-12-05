@@ -22,7 +22,21 @@ export function createThrowCamera(camera){
     const duration=Math.max(delta>.005?Math.max(.26,Math.min(.68,.18+.021*delta)):0,
       Math.abs(zoom-toZoom)>.0005?Math.max(.26,2.2*Math.abs(zoom-toZoom)):0);
     motion={from:pitch,to:degrees,fromTarget:target,toTarget,fromZoom:zoom,toZoom,elapsed:0,duration};
-    flightLimit=1;guard=1;lastExtent=null;
+    flightLimit=1;guard=zoom;lastExtent=null;
+  }
+  // Use the already-recorded flight to widen the frame during pickup. Enclose
+  // each rotating die in a sphere so its face orientation cannot change the crop.
+  function beginThrow(frames) {
+    const a=radians(65), radius=EDGE*Math.sqrt(3)/2;
+    let extent=.001;
+    for(const frame of frames) {
+      for(let i=0;i<frame.length;i+=10) {
+        const vertical=(frame[i+1]-2.04)*Math.cos(a)-frame[i+2]*Math.sin(a);
+        extent=Math.max(extent,(Math.abs(frame[i])+radius)/camera.right,
+          (Math.abs(vertical)+radius)/camera.top);
+      }
+    }
+    begin(65,Math.min(1,.965/extent));
   }
   function advance(dt,bodies,anticipate=false){
     if(motion){
@@ -31,7 +45,7 @@ export function createThrowCamera(camera){
       pitch=blend(motion.from,motion.to,t);target=blend(motion.fromTarget,motion.toTarget,t);
       zoom=blend(motion.fromZoom,motion.toZoom,t);
       if(motion.elapsed>=motion.duration)motion=null;
-    } else if(anticipate)zoom=1;
+    }
     apply();
     if(anticipate){
       let extent=0;
@@ -64,5 +78,5 @@ export function createThrowCamera(camera){
     [pitch,target,zoom]=previous;apply();
     begin(degrees,Math.min(1,.965/Math.max(.01,extent)));
   }
-  return {begin,advance,rest};
+  return {begin,beginThrow,advance,rest};
 }
