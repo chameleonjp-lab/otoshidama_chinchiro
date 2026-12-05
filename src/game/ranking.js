@@ -4,7 +4,7 @@ const endpoint = 'https://mlpnjgezrnhdxsxolyzj.supabase.co/rest/v1/rpc/';
 const publishableKey = 'sb_publishable_drzcy0v97knU6FgjqSgBHw_0A9XPdFM';
 
 export function shareUrl(title, settlement) {
-  const text = [title, settlement, '#お年玉チンチロ', gameUrl].join('\n');
+  const text = [title, settlement, '#お年玉チンチロ', gameUrl].filter(Boolean).join('\n');
   return 'https://twitter.com/intent/tweet?' + new URLSearchParams({text});
 }
 
