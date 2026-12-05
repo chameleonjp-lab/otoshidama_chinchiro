@@ -1,18 +1,29 @@
-/* === 1-SCREENSHOT ZERO-SCROLL INFOGRAPHIC SCORE SCREEN === */
+/* Score card: allocate extra height to the award and allow long results to scroll. */
 .play[data-screen=score] .wallet{display:none}
 .play[data-screen=score] .stage{flex:1 1 auto;min-height:0}
-.play[data-screen=score] .ending{padding:6px 7px;overflow:hidden;align-content:stretch;display:flex;flex-direction:column}
-.play[data-screen=score] .end-card{
-  flex:1;display:flex;flex-direction:column;justify-content:space-between;
-  padding:8px 10px 6px;width:100%;max-width:34rem;margin:auto;
+.play[data-screen=score] .ending{
+  display:flex;flex-direction:column;min-height:0;overflow:auto;padding:6px 8px 10px;
 }
-.play[data-screen=score] .end-badges{margin-bottom:2px}
-.play[data-screen=score] .end-title{font-size:clamp(18px,5vw,26px);line-height:1.15}
-.play[data-screen=score] .end-story{margin:2px 0 0;font-size:11.5px}
-.play[data-screen=score] .end-amount{margin:2px 0 0}
-.play[data-screen=score] .end-caption{font-size:10.5px;margin-bottom:0}
-.play[data-screen=score] .end-amount strong{font-size:clamp(28px,7.5vw,44px);line-height:1.05}
-.play[data-screen=score] .end-delta{margin:2px 0 0;font-size:11.5px}
+.play[data-screen=score] .end-card{
+  container-type:inline-size;display:flex;flex-direction:column;gap:8px;flex:1 0 auto;
+  padding:10px 12px 8px;width:100%;max-width:38rem;margin:0 auto;
+}
+.play[data-screen=score] .end-hero{
+  flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;min-width:0;
+}
+.play[data-screen=score] .end-badges{margin-bottom:auto;padding-bottom:6px}
+.play[data-screen=score] .end-title{
+  margin:4px 0;font:750 clamp(1.875rem,10.5cqi,3.25rem)/1.2 system-ui,sans-serif;
+  letter-spacing:0;overflow-wrap:anywhere;
+}
+.play[data-screen=score] .end-story{margin:2px 0;font-size:.85rem}
+.play[data-screen=score] .end-amount{margin:6px 0 0}
+.play[data-screen=score] .end-caption{font-size:clamp(.875rem,4cqi,1.125rem);margin-bottom:2px}
+.play[data-screen=score] .end-amount strong{
+  font-size:clamp(2.125rem,10.4cqi,3.5rem);font-weight:750;line-height:1.1;
+}
+.play[data-screen=score] .end-delta{margin:3px 0 auto;font-size:clamp(.8125rem,3.7cqi,1rem)}
+.play[data-screen=score] .record :is(dt,dd){overflow-wrap:anywhere}
 
 .play[data-screen=score] .record{margin-top:6px;gap:5px}
 .play[data-screen=score] .winbar-head{font-size:11px;margin-bottom:2px}

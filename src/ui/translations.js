@@ -60,16 +60,15 @@ export function translateScreen() {
     destination.searchParams.set('lang', ({'zh-CN':'zh-Hans','zh-TW':'zh-Hant'})[code] || code);
     link.href = destination.href;
   }
-  ui.resultShare.textContent = t('shareResult');
+  ui.homeShare.textContent = ui.resultShare.textContent = t('shareResult');
   if (ui.pushSmall) ui.pushSmall.textContent = t('pushSmall');
   if (ui.pushMain) ui.pushMain.textContent = t('pushMain');
   if (ui.playerNameInput) {
     ui.playerNameInput.placeholder = t('namePlaceholder');
     ui.playerNameInput.setAttribute('aria-label', t('namePlaceholder'));
   }
-  if (ui.playerNameSave) ui.playerNameSave.textContent = t('nameSave');
-  if (ui.playerNameEdit) ui.playerNameEdit.textContent = t('nameEdit');
-  if (ui.playerNameKeep) ui.playerNameKeep.textContent = t('nameKeep');
+  ui.playerNameSave.textContent = t('nameSave');
+  ui.playerNameEditLabel.textContent = t('nameEdit');
 
   // Currency unit labels
   document.querySelectorAll('.yen-unit').forEach(node => { node.textContent = t('yen'); });

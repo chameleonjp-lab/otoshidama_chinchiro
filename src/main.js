@@ -51,48 +51,36 @@ let storage;
 try { storage = window.localStorage; } catch {}
 const ranking = createRankingClient({storage});
 let playId = null;
-let confirmedName = '';
-let sending = false;
+let resultSubmitted = false;
+let savedPlayerName = '';
+try { savedPlayerName = normalizedPlayerName(storage?.getItem('otoshidama.playerName') || ''); } catch {}
+
+function normalizedPlayerName(name) {
+  const value = name.normalize('NFKC').trim();
+  if ([...value].length > 16 || /[\u0000-\u001f\u007f-\u009f]/u.test(value)) return '';
+  return value;
+}
+
+function showPlayerName(editing) {
+  ui.playerNameInput.value = savedPlayerName;
+  ui.playerNameText.textContent = savedPlayerName;
+  ui.playerNameForm.hidden = !editing;
+  ui.playerNamePrinted.hidden = editing;
+}
+
+function submitNamedResult() {
+  if (!playId || !savedPlayerName || resultSubmitted) return;
+  resultSubmitted = true;
+  void ranking.finish(playId, savedPlayerName, record);
+}
 function startPlay() {
-  confirmedName = '';
-  sending = false;
-  ui.registrationStatus.hidden = true;
-  ui.playerNameEdit.hidden = false;
-  ui.playerNameKeep.textContent = t('nameKeep');
-  ui.playerNameSave.disabled = ui.playerNameKeep.disabled = false;
+  resultSubmitted = false;
   playId = ranking.start();
 }
+function retryPending() { void ranking.retry(); }
 window.addEventListener('online', retryPending);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) retryPending(); });
-function retryPending() {
-  if (state === 'end' && confirmedName && !ui.registrationStatus.hidden && !sending) {
-    void commitPlayerName(confirmedName);
-  }
-  void ranking.retry();
-}
-void ranking.retry();
-let savedPlayerName = '';
-try { savedPlayerName = (localStorage.getItem('otoshidama.playerName') || '').trim(); } catch {}
-
-function syncPlayerNameUI(mode) {
-  if (!ui.playerNameForm || !ui.playerNamePrinted || !ui.playerNameActions) return;
-  if (mode === 'input') {
-    ui.playerNameInput.value = savedPlayerName;
-    ui.playerNameForm.hidden = false;
-    ui.playerNamePrinted.hidden = true;
-    ui.playerNameActions.hidden = true;
-  } else if (mode === 'confirm') {
-    ui.playerNameText.textContent = savedPlayerName;
-    ui.playerNameForm.hidden = true;
-    ui.playerNamePrinted.hidden = false;
-    ui.playerNameActions.hidden = false;
-  } else {
-    ui.playerNameText.textContent = savedPlayerName;
-    ui.playerNameForm.hidden = true;
-    ui.playerNamePrinted.hidden = false;
-    ui.playerNameActions.hidden = true;
-  }
-}
+retryPending();
 
 const sound = createSound();
 const celebration = createCelebration(ui.confetti, document.querySelector('.page'), ui.fxFlash);
@@ -393,7 +381,6 @@ function syncVisualThemes(currentWager) {
   ui.play.dataset.rate = tier;
   ui.ratePill.textContent = rateLabel(tier);
   ui.ratePill.hidden = state === 'end';
-  ui.resultShare.hidden = ui.resultRanking.hidden = state !== 'end';
   const zone = streak >= 10 ? 'legend' : streak >= 8 ? 'god' : streak >= 5 ? 'dragon' : streak >= 3 ? 'hot' : 'none';
   ui.play.dataset.zone = zone;
   return tier;
@@ -404,7 +391,7 @@ function render() {
   ui.round.textContent = state === 'end' ? t('roundEnd') : t('roundFmt', { n: round });
   ui.bets.inert = state !== 'bet';
   ui.bets.setAttribute('aria-hidden', String(ui.bets.inert));
-  ui.ending.hidden = state !== 'end';
+  ui.ending.hidden = ui.resultShare.hidden = ui.resultRanking.hidden = state !== 'end';
   ui.play.dataset.screen = state === 'end' ? 'score' : 'match';
   ui.arena.hidden = state === 'end';
   ui.scores.hidden = state === 'end';
@@ -510,8 +497,8 @@ function end() {
   const debt = inDebt ? -purse : 0n;
   const dTier = debtTierFor(debt);
   renderScore({purse, bankruptcy, summary, titleObj, dTier});
-  ui.resultShare.href = shareUrl(ui.endHeading.textContent, t('netMoney') + ' ' + ui.netMoney.textContent);
-  syncPlayerNameUI(savedPlayerName ? 'confirm' : 'input');
+  showPlayerName(!savedPlayerName);
+  submitNamedResult();
 
   showDuet(tEndDialogue(purse, summary, titleObj, endingDialogue(purse, summary, titleObj)));
   render();
@@ -846,54 +833,42 @@ ui.sound.onclick = () => {
 for (const ev of ['pointerdown', 'click', 'keydown']) document.addEventListener(ev, () => sound.activate(), { passive: true });
 syncSound();
 
-async function commitPlayerName(name = ui.playerNameInput.value) {
-  if (state !== 'end' || !playId || sending) return;
-  const val = confirmedName || name.normalize('NFKC').trim();
-  if (!val || [...val].length > 16 || /[\u0000-\u001f\u007f-\u009f]/u.test(val)) {
+function savePlayerName() {
+  if (state !== 'end' || ui.playerNameForm.hidden) return;
+  const name = normalizedPlayerName(ui.playerNameInput.value);
+  if (!name) {
     sound.ui('error');
     ui.playerNameInput.focus();
     return;
   }
-  const id = playId;
-  sending = true;
-  confirmedName = val;
-  savedPlayerName = val;
-  try { localStorage.setItem('otoshidama.playerName', val); } catch {}
-  syncPlayerNameUI('stamped');
-  ui.registrationStatus.textContent = t('registering');
-  ui.registrationStatus.hidden = false;
-  ui.playerNameSave.disabled = ui.playerNameKeep.disabled = true;
-  const success = await ranking.finish(id, val, record);
-  if (playId !== id) return;
-  sending = false;
-  ui.registrationStatus.textContent = success ? t('registered') : t('pendingResult');
-  if (success) confirmedName = '';
-  else {
-    ui.playerNameKeep.textContent = t('retrySubmit');
-    ui.playerNameKeep.disabled = false;
-    ui.playerNameActions.hidden = false;
-    ui.playerNameEdit.hidden = true;
+  savedPlayerName = name;
+  try { storage?.setItem('otoshidama.playerName', name); } catch {}
+  showPlayerName(false);
+  submitNamedResult();
+  ui.playerNamePrinted.focus();
+}
+ui.playerNameSave.onclick = savePlayerName;
+ui.playerNameInput.addEventListener('keydown', event => {
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    savePlayerName();
+  } else if (event.key === 'Escape' && savedPlayerName) {
+    showPlayerName(false);
+    ui.playerNamePrinted.focus();
   }
-}
-if (ui.playerNameSave) ui.playerNameSave.onclick = () => void commitPlayerName();
-if (ui.playerNameInput) {
-  ui.playerNameInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault();
-      commitPlayerName();
-    }
-  });
-}
-if (ui.playerNameEdit) {
-  ui.playerNameEdit.onclick = () => {
-    sound.ui('next');
-    syncPlayerNameUI('input');
-    ui.playerNameInput?.focus?.();
-  };
-}
-if (ui.playerNameKeep) {
-  ui.playerNameKeep.onclick = () => void commitPlayerName(savedPlayerName);
-}
+});
+ui.playerNamePrinted.onclick = () => {
+  showPlayerName(true);
+  ui.playerNameInput.focus();
+  ui.playerNameInput.select();
+};
+
+ui.homeShare.onclick = () => window.open(shareUrl(t('docTitle')), '_blank', 'noopener,noreferrer');
+ui.resultShare.onclick = () => window.open(
+  shareUrl(ui.endHeading.textContent, t('netMoney') + ' ' + ui.netMoney.textContent),
+  '_blank', 'noopener,noreferrer'
+);
 
 el('help').onclick = () => { sound.ui('modalOpen'); ui.guide.showModal(); };
 el('close').onclick = el('understood').onclick = () => { sound.ui('modalClose'); ui.guide.close(); };

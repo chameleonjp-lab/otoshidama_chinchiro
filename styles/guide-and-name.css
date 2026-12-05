@@ -9,16 +9,16 @@
 /* === SCORE SCREEN PLAYER NAME STAMP (AMERICAN COMIC) === */
 .end-name-box{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;margin:4px 0;min-height:46px;
+  margin:4px 0;min-height:44px;
 }
 .end-name-form{
   display:flex;align-items:center;justify-content:center;gap:6px;
-  width:min(100%,280px);
+  width:min(100%,22rem);
 }
 .end-name-form input{
   flex:1 1 auto;min-width:0;
   padding:6px 10px;
-  font-family:"Zen Maru Gothic",sans-serif;font-size:16px;font-weight:900;
+  font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(1rem,5cqi,1.375rem);font-weight:600;
   color:#0a0a0a;background:#fffef2;
   border:3px solid #0a0a0a;border-radius:8px;
   box-shadow:3px 3px 0 #0a0a0a;
@@ -27,48 +27,31 @@
 .end-name-form input:focus{border-color:#ffee00;box-shadow:3px 3px 0 #ff2244}
 .name-btn{
   flex:0 0 auto;white-space:nowrap;
-  padding:6px 12px;cursor:pointer;
+  padding:6px 12px;min-height:44px;cursor:pointer;
   font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-size:12.5px;font-weight:900;
   border:3px solid #0a0a0a;border-radius:8px;
   box-shadow:3px 3px 0 #0a0a0a;
 }
 .name-btn-ok{background:#ff2244;color:#ffee00}
-.name-btn-edit{background:#ffee00;color:#0a0a0a}
-.name-btn-keep{background:#00ccff;color:#0a0a0a}
 .name-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0a0a0a}
 
 .end-name-printed{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:4px 14px;
-  background:var(--end-sub,#1b2028);
-  border:3px solid var(--end-border,#ffee00);
-  box-shadow:4px 4px 0 #0a0a0a;
-  transform:skew(-6deg);
-  max-width:100%;
-  animation:name-stamp-pop .26s cubic-bezier(.16,.95,.25,1.18) both;
+  min-height:44px;max-width:100%;padding:6px 10px;
+  color:var(--end-ink);background:var(--end-sub);
+  border:2px solid var(--end-border);box-shadow:3px 3px 0 var(--end-border);
 }
 .end-name-tag{
-  font-family:"Bangers","Impact",sans-serif;font-size:12px;letter-spacing:.12em;
-  padding:1px 6px;background:#ff2244;color:#ffee00;
-  border:2px solid #0a0a0a;flex-shrink:0;
+  font:700 .75rem/1.2 system-ui,sans-serif;letter-spacing:.05em;
+  padding:3px 5px;background:var(--end-ink);color:var(--end-sub);flex-shrink:0;
 }
 .end-name-printed strong{
-  font-family:"Dela Gothic One","Mochiy Pop One","Bangers",sans-serif;
-  font-size:clamp(18px,5.2vw,26px);line-height:1.15;letter-spacing:.04em;
-  color:var(--end-accent,#ffee00);
-  paint-order:stroke fill;
-  -webkit-text-stroke:2.5px #0a0a0a;
-  text-shadow:3px 3px 0 #0a0a0a;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68vw;
+  min-width:0;font:650 clamp(1.5rem,7.8cqi,2.375rem)/1.25 system-ui,sans-serif;
+  white-space:normal;overflow-wrap:anywhere;
 }
-.end-name-actions{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
-.end-name-form[hidden],.end-name-printed[hidden],.end-name-actions[hidden]{display:none!important}
-@keyframes name-stamp-pop{
-  0%{opacity:0;transform:skew(-6deg) scale(1.28)}
-  100%{opacity:1;transform:skew(-6deg) scale(1)}
-}
+.name-pencil{font:1rem/1 system-ui,sans-serif}
+.end-name-printed:focus-visible{outline:3px solid var(--end-accent);outline-offset:3px}
+.end-name-printed:active{transform:translate(1px,1px)}
 
 /* === DYNAMIC LONG-NUMBER SCALING (ZERO HORIZONTAL OVERFLOW ON 375px) === */
 .fx-stage .result-banner[data-long="1"] strong{font-size:clamp(20px,6.2vw,58px)!important}
@@ -80,8 +63,10 @@
 #guide .role-list li>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.25em;min-width:0}
 #guide .role-list b{white-space:nowrap}
 #guide .role-list li>span>span{max-width:100%;overflow-wrap:break-word}
-#resultShare:not([hidden]){display:inline-block;text-decoration:none}
-#registrationStatus{font-size:.8rem;margin:0}
+.top-actions,.home-top{flex-wrap:wrap;max-width:100%}
+.top-actions{justify-content:flex-end}
+.share-button{background:#151515;color:#fff}
+.share-button:hover{background:#303030;color:#fff}
 #resultRanking:not([hidden]){display:grid;place-items:center;text-align:center;text-decoration:underline;text-underline-offset:.12em}
 @media (min-width:560px) and (max-height:539px) and (orientation:landscape){
   .play[data-screen=score]{min-height:0;grid-template-rows:minmax(0,1fr)}
@@ -90,7 +75,9 @@
   .play[data-screen=score] .panel{min-height:0}
   .play[data-screen=score] .duet{min-height:0;overflow-y:auto}
 }
-.home-top #homeRanking{margin-inline-start:auto;text-decoration:none}
+.home-top{gap:6px}
+.home-top #homeShare{margin-inline-start:auto;background:#151515;color:#fff}
+.home-top #homeRanking{text-decoration:none}
 #guide:lang(ja) :is(.guide-lead,#guideP1,#guideP2,#guideRolesTitle,.guide-notes li){
   word-break:keep-all;
   overflow-wrap:break-word;
