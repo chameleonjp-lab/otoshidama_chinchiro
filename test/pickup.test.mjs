@@ -94,3 +94,12 @@ test('a resting die outside the rim leaves the stationary retrieval waypoint', (
   assert.ok(sim.prepareGrip(() => {}));
   assert.ok(sim.dice.every(b => Math.hypot(b.position.x, b.position.z) < 1.85));
 });
+
+test('a die caught immediately beneath the base can be gathered on the next throw', () => {
+  const sim = createSimulation(() => .5);
+  sim.dice[1].position.set(-.24, -.53, -.77);
+  sim.dice[1].quaternion.set(0, 0, 0, 1);
+  sim.dice[1].sleep();
+  assert.ok(sim.prepareGrip(() => {}));
+  assert.ok(sim.dice.every(b => b.position.y > 0));
+});

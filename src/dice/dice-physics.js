@@ -83,7 +83,8 @@ export function createSimulation(random = Math.random, onImpact) {
   let elapsed = 0, steadyTime=0;
   const lastRest=dice.map(b=>({p:b.position.clone(),q:b.quaternion.clone()}));
   const contacts=onImpact?trackContactSounds(world,dice,shell,RIM_RADIUS,onImpact):null;
-  const outside = body => body.position.y < -1.5 || Math.hypot(body.position.x, body.position.z) > RIM_RADIUS + half + 0.12;
+  // Even a die resting against the underside must travel around the rim.
+  const outside = body => body.position.y < 0 || Math.hypot(body.position.x, body.position.z) > RIM_RADIUS + half + 0.12;
   let plans = [];
   let stepIndex = 0;
   let lastRelease = 0;
