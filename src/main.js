@@ -898,16 +898,6 @@ if (ui.playerNameKeep) {
 el('help').onclick = () => { sound.ui('modalOpen'); ui.guide.showModal(); };
 el('close').onclick = el('understood').onclick = () => { sound.ui('modalClose'); ui.guide.close(); };
 
-try {
-  scene = createDiceScene(ui.table, { onImpact: sound.impact });
-  prepare();
-} catch {
-  state = 'unavailable';
-  hint('3Dを表示できません。Safariの新しいタブで開き直してください。');
-  render();
-}
-
-
 document.querySelectorAll('[data-demo]').forEach(btn => {
   btn.onclick = () => {
     sound.activate();
@@ -1005,13 +995,21 @@ if (ui.langClose) {
 if (ui.startGameBtn) {
   ui.startGameBtn.onclick = () => {
     if (ui.homeScreen.hidden) return;
-    if (scene) startPlay();
     sound.activate();
     sound.ui('act', { rateTier: 'high' });
     if (ui.homeScreen) ui.homeScreen.hidden = true;
     if (ui.gamePage) ui.gamePage.hidden = false;
     applyTranslations();
-    scene?.resize?.();
+    try {
+      scene = createDiceScene(ui.table, { onImpact: sound.impact });
+      prepare();
+      startPlay();
+    } catch {
+      state = 'unavailable';
+      hint('3Dを表示できません。Safariの新しいタブで開き直してください。');
+      render();
+      return;
+    }
     if (state === 'bet' && round === 1) {
       showDuet(getLang() === 'ja' ? prologueDialogue() : { child: t('homeChat')[3].text, grand: t('homeChat')[2].text });
     }

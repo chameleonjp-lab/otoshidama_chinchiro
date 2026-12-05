@@ -39,7 +39,19 @@ export function createDiceScene(container, {onImpact} = {}) {
     const ratioPixels=Math.min(window.devicePixelRatio || 1,2);
     view.resize(width,height,ratioPixels);glow.resize(width,height,ratioPixels);draw();
   }
-  const roll = replay.player({ simulation, display, framing, canvas, glow, draw });
+  const preview = container.querySelector('.table-ready');
+  // Once the still is decoded it can survive mobile compositor buffer clears.
+  function showPreview() {
+    if (preview?.isConnected && preview.naturalWidth) canvas.style.visibility = 'hidden';
+  }
+  preview?.addEventListener('load', showPreview, {once:true});
+  showPreview();
+  function drawRoll() {
+    canvas.style.visibility = 'visible';
+    draw();
+    if (preview?.isConnected) preview.remove();
+  }
+  const roll = replay.player({ simulation, display, framing, canvas, glow, draw:drawRoll });
   canvas.addEventListener('webglcontextrestored', () => requestAnimationFrame(draw));
   const observer = new ResizeObserver(resize);
   observer.observe(container);resize();
