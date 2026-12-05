@@ -5,7 +5,7 @@ import { Body, Box, Cylinder, Material, Quaternion, Vec3, World } from '../../ve
 
 // Coordinates use 4.5 cm per unit; values in metres are used to derive gravity.
 export const EDGE = 0.66;
-export const FLOOR_RADIUS = 2.15;
+export const FLOOR_RADIUS = 2.6;
 export const RIM_RADIUS = 4.00;
 export const RIM_HEIGHT = 2.54;
 export const STEP = 1 / 240;
@@ -18,7 +18,7 @@ export const SIDES = [
   { value: 4, normal: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] }
 ];
 const normals = SIDES.map(side => new Vec3(...side.normal));
-export const PROFILE = [[FLOOR_RADIUS,0],[2.32,.04],[RIM_RADIUS,RIM_HEIGHT]];
+export const PROFILE = [[FLOOR_RADIUS,0],[RIM_RADIUS,RIM_HEIGHT]];
 const half = EDGE / 2;
 const testAxis = new Vec3();
 const degreesToCosine = degrees => Math.cos(degrees * Math.PI / 180);
@@ -37,8 +37,8 @@ export function upperFace(q) {
 
 export function createSimulation(random = Math.random, onImpact) {
   const world = new World({ gravity: new Vec3(0, -9.81 / 0.045, 0), allowSleep: true });
-  world.defaultContactMaterial.friction = 0.33;
-  world.defaultContactMaterial.restitution = 0.36;
+  world.defaultContactMaterial.friction = 0.1;
+  world.defaultContactMaterial.restitution = 0.39;
   world.solver.iterations = 16;
   const shell = new Body({ mass: 0, material: new Material('glazed-ceramic') });
   shell.addShape(new Cylinder(FLOOR_RADIUS+.04,FLOOR_RADIUS+.04,.2,48), new Vec3(0, -0.1, 0));

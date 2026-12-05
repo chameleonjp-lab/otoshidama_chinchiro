@@ -23,10 +23,11 @@ test('the throw waits for its cue and plays contacts during the recorded roll', 
     else delete globalThis.requestAnimationFrame;
   });
 
+  let firstReadable, lastFrameTime = 0;
   const roll = replay.player({
     simulation, display,
     framing: { beginThrow() {}, advance: () => true, rest() { events.push('rest'); } },
-    canvas: { setAttribute() {} }, glow: { clear() {} }, draw() {}
+    canvas: { setAttribute(_, label) { if (label.startsWith('出た目')) firstReadable ??= lastFrameTime; } }, glow: { clear() {} }, draw() {}
   });
   let releaseCue;
   let predicted;
@@ -50,7 +51,8 @@ test('the throw waits for its cue and plays contacts during the recorded roll', 
   while (nextFrame && frames < 1000) {
     const callback = nextFrame;
     nextFrame = undefined;
-    callback(frames++ * (1000 / 60));
+    lastFrameTime = frames++ * (1000 / 60);
+    callback(lastFrameTime);
   }
   assert.ok(frames < 1000);
   assert.equal(await result, predicted);
@@ -59,6 +61,7 @@ test('the throw waits for its cue and plays contacts during the recorded roll', 
   assert.ok(events.indexOf('air') > events.indexOf('launch'));
   assert.ok(events.indexOf('contact') > events.indexOf('air'));
   assert.equal(predicted.faces?.length, 3);
+  assert.ok(lastFrameTime-firstReadable >= 780, 'hold the readable faces before the role banner');
   assert.equal(events.filter(e => e === 'rest').length, 1);
   assert.ok(events.indexOf('rest') > events.indexOf('contact'));
 });

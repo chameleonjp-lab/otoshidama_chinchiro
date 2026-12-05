@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OrthographicCamera,Vector3} from '../vendor/three.module.min.js';
 import {createThrowCamera} from '../src/dice/dice-camera.js';
-import {EDGE, RIM_HEIGHT, RIM_RADIUS} from '../src/dice/dice-physics.js';
+import {EDGE} from '../src/dice/dice-physics.js';
+import {bowlOutline} from '../src/dice/bowl-art.js';
 
 const frame = positions => Float32Array.from(positions.flatMap(([x,y,z]) => [x,y,z,0,0,0,1,0,0,0]));
 const flight = [
@@ -36,7 +37,9 @@ for (const [width,height] of [[402,700],[800,234],[360,360]]) {
       }
       for (let i=0;i<72;i++) {
         const a = i*Math.PI/36;
-        within(camera,new Vector3((RIM_RADIUS+.13)*Math.cos(a),RIM_HEIGHT+.08,(RIM_RADIUS+.13)*Math.sin(a)),.98);
+        for (const [radius,y] of bowlOutline) {
+          within(camera,new Vector3(radius*Math.cos(a),y,radius*Math.sin(a)),.93);
+        }
       }
       const flightZoom = camera.zoom;
       movement.rest(86,dice);

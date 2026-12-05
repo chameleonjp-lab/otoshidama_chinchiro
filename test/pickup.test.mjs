@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSimulation, RIM_HEIGHT, STEP } from '../src/dice/dice-physics.js';
+import { createSimulation, RIM_HEIGHT, RIM_RADIUS, STEP } from '../src/dice/dice-physics.js';
 
 test('pickup continues from the previous resting pose and releases each moving die separately', () => {
   let seed = 42;
@@ -35,7 +35,21 @@ test('a die below the bowl can be retrieved and rolled again', () => {
   const releases = sim.toss();
   assert.ok(Math.min(...releases) * STEP > 1);
   let result;
-  for (let n = 0; !result && n < 1500; n++) result = sim.advance();
+  for (let n = 1; !result && n <= 1500; n++) {
+    result = sim.advance();
+    if (n === releases[0]) {
+      const position = sim.dice[0].position;
+      assert.ok(position.y > RIM_HEIGHT + 8);
+      assert.ok(Math.hypot(position.x,position.z) < RIM_RADIUS);
+    }
+  }
+  assert.ok(result);
+  // This launch can bounce out again. Recovery must still yield a readable throw.
+  if (!result.faces) {
+    sim.toss();
+    result = undefined;
+    for (let n = 0; !result && n < 1500; n++) result = sim.advance();
+  }
   assert.equal(result?.faces?.length, 3);
 });
 
@@ -71,4 +85,12 @@ test('the grip pauses above the rim and each die falls immediately when released
   const middle = clearances.length / 2;
   const median = (clearances[middle - 1] + clearances[middle]) / 2;
   assert.ok(Math.abs(median - 2 * 20.458) < 0.15, 'release clearance in cm: ' + median);
+});
+
+test('a resting die outside the rim leaves the stationary retrieval waypoint', () => {
+  const sim = createSimulation(() => .5);
+  sim.dice[0].position.set(RIM_RADIUS + 1.9, 5.3, 0);
+  sim.dice[0].sleep();
+  assert.ok(sim.prepareGrip(() => {}));
+  assert.ok(sim.dice.every(b => Math.hypot(b.position.x, b.position.z) < 1.85));
 });

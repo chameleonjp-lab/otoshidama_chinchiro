@@ -5,6 +5,9 @@ export const lipRadius=RIM_RADIUS+.13;
 const footProfile=[[.02,-.41],[1.18,-.41],[1.34,-.34],[1.40,-.18]];
 const outerProfile=[footProfile.at(-1),...PROFILE.map(([r,y])=>[r+.13,y-.13])];
 
+// The silhouette includes the widest lower rim as well as the foot.
+export const bowlOutline = [...footProfile, ...outerProfile.slice(1), [lipRadius,RIM_HEIGHT+.08]];
+
 function lacquer(inner) {
   const tile=document.createElement('canvas');tile.width=768;tile.height=208;
   const ctx=tile.getContext('2d'),w=tile.width,h=tile.height;

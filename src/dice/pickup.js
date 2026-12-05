@@ -42,6 +42,8 @@ export function planPickup(starts, random, step, rimHeight) {
 
 // Guide a body to a stationary grip, using the same contact solver as the fall.
 export function guideDie(die, plan, n, step, gravityY) {
+  // A stationary hand can hold long enough for the solver to put the die to sleep.
+  die.wakeUp();
   const duration = plan.endStep * step;
   const t = Math.min(1, (n + 0.5) / plan.endStep);
   const moving = n < plan.endStep;

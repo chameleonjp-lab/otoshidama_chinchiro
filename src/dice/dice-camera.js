@@ -1,4 +1,5 @@
-import { EDGE, RIM_HEIGHT, RIM_RADIUS } from './dice-physics.js';
+import { EDGE } from './dice-physics.js';
+import { bowlOutline, lipRadius } from './bowl-art.js';
 
 const radians = degrees => degrees * Math.PI / 180;
 const blend = (a, b, t) => a + (b - a) * t;
@@ -36,10 +37,12 @@ export function createThrowCamera(camera) {
     const cosine = Math.cos(angle), sine = Math.sin(angle);
     // Include the near lip and the base as well as the highest point of this
     // particular pickup. The shorter viewport axis works after rotation too.
-    const lip = RIM_RADIUS + .15;
-    let leftRight = lip;
-    let low = Math.min((RIM_HEIGHT - .14)*cosine - lip*sine, -.42*cosine - 1.45*sine);
-    let high = (RIM_HEIGHT + .09)*cosine + lip*sine;
+    let leftRight = lipRadius;
+    let low = Infinity, high = -Infinity;
+    for (const [radius, height] of bowlOutline) {
+      low = Math.min(low, height*cosine - radius*sine);
+      high = Math.max(high, height*cosine + radius*sine);
+    }
     for (const frame of frames) {
       for (let i = 0; i < frame.length; i += 10) {
         const vertical = frame[i+1]*cosine - frame[i+2]*sine;

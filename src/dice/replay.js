@@ -133,6 +133,7 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
           let opening = true;
           let reading = false;
           let settled = false;
+          let readTime = 0;
           const lastStep = frames.length - 1;
 
           function frame(now) {
@@ -141,16 +142,20 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
               const dt = Math.min(elapsed, 0.04);
               last = now;
               if (opening) {
-                opening = !framing.advance(dt);
+                opening = !framing.advance(dt * timeScale);
                 draw();
               } else if (settled) {
-                const ready = framing.advance(dt);
+                const ready = framing.advance(dt * timeScale);
                 draw();
                 if (ready) {
-                  canvas.setAttribute('aria-label', result.faces ? '出た目 ' + result.faces.join('、') : '振り直し');
-                  previous = offsets;
-                  resolve(result);
-                  return;
+                  if (readTime === 0) canvas.setAttribute('aria-label', result.faces ? '出た目 ' + result.faces.join('、') : '振り直し');
+                  // Let the player read all three faces before the role banner covers the bowl.
+                  readTime += dt * timeScale;
+                  if (!result.faces || readTime >= .8) {
+                    previous = offsets;
+                    resolve(result);
+                    return;
+                  }
                 }
               } else {
                 playStep += dt * timeScale / STEP;
