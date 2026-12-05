@@ -4,9 +4,9 @@ import {trackContactSounds} from '../audio/contact-sound.js';
 import { Body, Box, Cylinder, Material, Quaternion, Vec3, World } from '../../vendor/cannon-es.js';
 
 // Coordinates use 4.5 cm per unit; values in metres are used to derive gravity.
-export const EDGE = 1.12;
-export const FLOOR_RADIUS = 2.20;
-export const RIM_RADIUS = 3.50;
+export const EDGE = 0.66;
+export const FLOOR_RADIUS = 2.15;
+export const RIM_RADIUS = 4.00;
 export const RIM_HEIGHT = 2.54;
 export const STEP = 1 / 240;
 export const SIDES = [
@@ -18,7 +18,7 @@ export const SIDES = [
   { value: 4, normal: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] }
 ];
 const normals = SIDES.map(side => new Vec3(...side.normal));
-export const PROFILE = [[FLOOR_RADIUS,0],[3.11,.018],[3.19,.45],[3.28,1.12],[3.42,1.9],[RIM_RADIUS,RIM_HEIGHT]];
+export const PROFILE = [[FLOOR_RADIUS,0],[2.32,.04],[RIM_RADIUS,RIM_HEIGHT]];
 const half = EDGE / 2;
 const testAxis = new Vec3();
 const degreesToCosine = degrees => Math.cos(degrees * Math.PI / 180);
@@ -41,10 +41,10 @@ export function createSimulation(random = Math.random, onImpact) {
   world.defaultContactMaterial.restitution = 0.36;
   world.solver.iterations = 16;
   const shell = new Body({ mass: 0, material: new Material('glazed-ceramic') });
-  shell.addShape(new Cylinder(1.9,1.9,.2,32), new Vec3(0, -0.1, 0));
+  shell.addShape(new Cylinder(FLOOR_RADIUS+.04,FLOOR_RADIUS+.04,.2,48), new Vec3(0, -0.1, 0));
 
   // The inner faces of the overlapping wall panels follow the visible bowl profile.
-  const n = 20;
+  const n = 24;
   // The overlapping tangent panels share a smooth glaze. The flat base supplies
   // the friction that slows the dice; seams must not apply it a second time.
   const glaze = new Material({friction:0});
@@ -72,9 +72,9 @@ export function createSimulation(random = Math.random, onImpact) {
   const material = new Material({friction:.64});
   geometry.material=material;
   for (let i = 0; i < 3; i++) {
-    const body = new Body({ mass: 0.033, shape: geometry, material,
-      linearDamping: 0.06, angularDamping: 0.035, sleepSpeedLimit: 0.45, sleepTimeLimit: 0.16 });
-    body.position.set((i - 1) * 1.56, half, i === 1 ? -1.60 : -.20);
+    const body = new Body({ mass: 0.007, shape: geometry, material,
+      linearDamping: 0.035, angularDamping: 0.024, sleepSpeedLimit: 0.45, sleepTimeLimit: 0.16 });
+    body.position.set((i - 1) * EDGE * 1.12, half, i === 1 ? -EDGE : .08);
     // Preview faces are staged. The next pickup starts from these same poses.
     body.quaternion.setFromEuler(0, i * 0.28 - 0.25, i * Math.PI / 2, 'YXZ');
     world.addBody(body);

@@ -1,6 +1,6 @@
 import { Quaternion } from '../../vendor/three.module.min.js';
 import { drawFairFaces, gripOrientation } from './fair-faces.js';
-import { STEP } from './dice-physics.js';
+import { EDGE, STEP } from './dice-physics.js';
 import { visiblePitch } from './dice-view.js';
 
 function captureFrame(dice) {
@@ -23,6 +23,25 @@ function showFrame(display, frame) {
     die.quaternion.fromArray(frame, offset + 3);
     die.velocity.fromArray(frame, offset + 7);
   });
+}
+
+// Walk backwards from rest. A brief pause at the top of a bounce must not
+// trigger a close-up if any die later leaves this final neighbourhood.
+function readingStart(frames, lastRelease) {
+  const final = frames.at(-1);
+  for (let step = frames.length-1; step > lastRelease; step--) {
+    const frame = frames[step], prior = frames[step-1];
+    for (let i = 0; i < frame.length; i += 10) {
+      const distance = Math.hypot(frame[i]-final[i],frame[i+1]-final[i+1],frame[i+2]-final[i+2]);
+      const speed = Math.hypot(frame[i+7],frame[i+8],frame[i+9]);
+      const dot = frame[i+3]*prior[i+3] + frame[i+4]*prior[i+4] +
+        frame[i+5]*prior[i+5] + frame[i+6]*prior[i+6];
+      if (distance > EDGE*.8 || speed > EDGE*9 || Math.abs(dot) < Math.cos(10*STEP/2)) {
+        return Math.min(step+1, frames.length-1);
+      }
+    }
+  }
+  return lastRelease+1;
 }
 
 export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
@@ -96,6 +115,7 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
       const { result, angle, frames, releaseSteps, recordedImpacts, turnStart, turnEnd, offsets } = record(simulation, previous);
       const firstRelease = Math.min(...releaseSteps);
       const lastRelease = releaseSteps.length ? Math.max(...releaseSteps) : Infinity;
+      const readStep = result.faces ? readingStart(frames, lastRelease) : Infinity;
       framing.beginThrow(frames);
       canvas.setAttribute('aria-label', '3個のサイコロを振っています');
 
@@ -110,6 +130,8 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
           let airborne = false;
           let playStep = 0;
           let nextImpact = 0;
+          let opening = true;
+          let reading = false;
           let settled = false;
           const lastStep = frames.length - 1;
 
@@ -118,8 +140,11 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
               const elapsed = last === null ? 0 : Math.max(0, (now - last) / 1000);
               const dt = Math.min(elapsed, 0.04);
               last = now;
-              if (settled) {
-                const ready = framing.advance(dt, display);
+              if (opening) {
+                opening = !framing.advance(dt);
+                draw();
+              } else if (settled) {
+                const ready = framing.advance(dt);
                 draw();
                 if (ready) {
                   canvas.setAttribute('aria-label', result.faces ? '出た目 ' + result.faces.join('、') : '振り直し');
@@ -149,11 +174,12 @@ export function createDiceReplay(onImpact, drawFaces = drawFairFaces) {
                   grip.slerpQuaternions(previous[i], offsets[i], eased);
                   die.quaternion.multiply(grip);
                 });
-                if (index >= lastStep) {
-                  settled = true;
-                  framing.rest(angle, display);
+                if (!reading && index >= readStep) {
+                  framing.rest(angle, simulation.dice);
+                  reading = true;
                 }
-                framing.advance(dt * Math.max(0.15, timeScale), display, !settled);
+                settled = index >= lastStep;
+                framing.advance(dt * timeScale);
                 draw();
               }
               requestAnimationFrame(frame);

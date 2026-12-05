@@ -58,5 +58,7 @@ test('the throw waits for its cue and plays contacts during the recorded roll', 
   assert.equal(events.filter(e => e === 'air').length, 1);
   assert.ok(events.indexOf('air') > events.indexOf('launch'));
   assert.ok(events.indexOf('contact') > events.indexOf('air'));
-  assert.equal(events.at(-1), 'rest');
+  assert.equal(predicted.faces?.length, 3);
+  assert.equal(events.filter(e => e === 'rest').length, 1);
+  assert.ok(events.indexOf('rest') > events.indexOf('contact'));
 });

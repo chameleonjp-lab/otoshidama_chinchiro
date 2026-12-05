@@ -28,7 +28,7 @@ function porcelain(scene) {
   });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7.6,5.5),
     new THREE.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false}));
-  shadow.rotation.x=-Math.PI/2;shadow.position.set(0.47,-1.94,-0.12);scene.add(shadow);
+  shadow.rotation.x=-Math.PI/2;shadow.position.set(0.47,-.43,-0.12);scene.add(shadow);
 }
 
 export function createWebGLDiceView(canvas,gl,camera,simulation) {

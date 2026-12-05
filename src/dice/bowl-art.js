@@ -1,9 +1,9 @@
 import { PROFILE,RIM_RADIUS,RIM_HEIGHT } from './dice-physics.js';
 
 const TAU=Math.PI*2;
-const OUTER=[[.02,-1.91],[1.22,-1.91],[1.32,-1.80],[1.37,-1.51],[1.59,-1.33],[2.04,-.95],
-  [2.52,-.50],[2.82,-.22],[3.16,-.01],[3.27,.48],[3.39,1.14],[3.54,1.92],[3.62,2.48],[3.61,2.56]];
-export const lipRadius=3.61;
+export const lipRadius=RIM_RADIUS+.13;
+const footProfile=[[.02,-.41],[1.18,-.41],[1.34,-.34],[1.40,-.18]];
+const outerProfile=[footProfile.at(-1),...PROFILE.map(([r,y])=>[r+.13,y-.13])];
 
 function lacquer(inner) {
   const tile=document.createElement('canvas');tile.width=768;tile.height=208;
@@ -65,11 +65,11 @@ export function bowlSurfaces(){
   if(surfaces)return surfaces;
   const H=RIM_HEIGHT, R=RIM_RADIUS;
   surfaces=[
-    surface(OUTER.slice(0,4),plain('#131215')),
-    surface(OUTER.slice(3),lacquer(false)),
-    surface([[3.61,H-.035],[3.625,H+.030],[3.601,H+.083]],plain('#09090b')),
-    surface([[3.601,H+.083],[3.578,H+.099],[3.558,H+.096]],plain('#f4e9dc')),
-    surface([[3.558,H+.096],[R+.008,H+.030],[R,H]],plain('#282329')),
+    surface(footProfile,plain('#131215')),
+    surface(outerProfile,lacquer(false)),
+    surface([outerProfile.at(-1),[lipRadius,H+.02],[R+.095,H+.07]],plain('#151417')),
+    surface([[R+.095,H+.07],[R+.055,H+.08],[R+.025,H+.065]],plain('#bcb4a7')),
+    surface([[R+.025,H+.065],[R,H]],plain('#282329')),
     surface(PROFILE,lacquer(true)),
     surface([[.001,0],[PROFILE[0][0],0]],plain('#1e1d22'))
   ];
