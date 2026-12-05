@@ -39,7 +39,7 @@ test('a die below the bowl can be retrieved and rolled again', () => {
     result = sim.advance();
     if (n === releases[0]) {
       const position = sim.dice[0].position;
-      assert.ok(position.y > RIM_HEIGHT + 8);
+      assert.ok(position.y > RIM_HEIGHT + 7.8);
       assert.ok(Math.hypot(position.x,position.z) < RIM_RADIUS);
     }
   }
@@ -84,7 +84,7 @@ test('the grip pauses above the rim and each die falls immediately when released
   clearances.sort((a, b) => a - b);
   const middle = clearances.length / 2;
   const median = (clearances[middle - 1] + clearances[middle]) / 2;
-  assert.ok(Math.abs(median - 2 * 20.458) < 0.15, 'release clearance in cm: ' + median);
+  assert.ok(Math.abs(median - 36.4) < 0.15, 'release clearance in cm: ' + median);
 });
 
 test('a resting die outside the rim leaves the stationary retrieval waypoint', () => {
@@ -93,4 +93,13 @@ test('a resting die outside the rim leaves the stationary retrieval waypoint', (
   sim.dice[0].sleep();
   assert.ok(sim.prepareGrip(() => {}));
   assert.ok(sim.dice.every(b => Math.hypot(b.position.x, b.position.z) < 1.85));
+});
+
+test('a die caught immediately beneath the base can be gathered on the next throw', () => {
+  const sim = createSimulation(() => .5);
+  sim.dice[1].position.set(-.24, -.53, -.77);
+  sim.dice[1].quaternion.set(0, 0, 0, 1);
+  sim.dice[1].sleep();
+  assert.ok(sim.prepareGrip(() => {}));
+  assert.ok(sim.dice.every(b => b.position.y > 0));
 });

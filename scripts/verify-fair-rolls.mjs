@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Quaternion, Vector3 } from '../vendor/three.module.min.js';
-import { createSimulation, SIDES } from '../src/dice/dice-physics.js';
+import { createSimulation, RIM_RADIUS, SIDES } from '../src/dice/dice-physics.js';
 import { drawFairFaces } from '../src/dice/fair-faces.js';
 import { createDiceReplay } from '../src/dice/replay.js';
 import { role } from '../src/game/rules.js';
@@ -52,7 +52,7 @@ const roll = replay.player({
   }
 });
 
-let complete = 0, invalid = 0;
+let complete = 0, invalid = 0, outside = 0;
 const roleCounts = new Map();
 while (complete < 216) {
   assert.ok(complete + invalid < 600, 'simulation failed to produce enough valid throws');
@@ -73,6 +73,7 @@ while (complete < 216) {
   assert.deepEqual(faces, predicted.faces);
   if (!faces) {
     invalid++;
+    if (display.some(({position: p}) => Math.hypot(p.x, p.z) >= RIM_RADIUS || p.y < 0)) outside++;
     assert.equal(draws, previousDraws);
     assert.equal(label, '振り直し');
     continue;
@@ -87,8 +88,11 @@ while (complete < 216) {
   roleCounts.set(name, (roleCounts.get(name) ?? 0) + 1);
   complete++;
 }
+// Count the invalid attempts too, so a run of frequent cup exits cannot pass
+// simply by retrying until every ordered triple has appeared.
+assert.ok(outside / (complete + invalid) < .05, 'cup exits: '+outside);
 assert.equal(roleCounts.get('ピンゾロ'), 1);
 assert.equal(roleCounts.get('シゴロ'), 6);
 assert.equal(roleCounts.get('ヒフミ'), 6);
 assert.equal(roleCounts.get('役なし'), 108);
-console.log(`216通りすべてで画面上の上面と判定が一致しました。無効投 ${invalid} 回、抽選 ${draws} 回。`);
+console.log(`216通りすべてで画面上の上面と判定が一致しました。無効投 ${invalid} 回（場外 ${outside} 回）、抽選 ${draws} 回。`);

@@ -4,8 +4,8 @@ import { Vec3 } from '../../vendor/cannon-es.js';
 const axes = ['x', 'y', 'z'];
 const tau = 2 * Math.PI;
 // The centre drops about .08 units as the fingers open. At 4.5 cm per
-// unit this hold gives a 40.9 cm centre-to-rim clearance at full release.
-export const gripClearance = 9.18;
+// unit this hold gives a 36.4 cm centre-to-rim clearance at full release.
+export const gripClearance = 8.18;
 
 export function planPickup(starts, random, step, rimHeight) {
   const angle = random() * tau;
