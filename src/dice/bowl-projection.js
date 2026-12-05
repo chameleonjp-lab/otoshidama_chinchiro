@@ -1,8 +1,8 @@
 import { Matrix4 } from '../../vendor/three.module.min.js';
-import { bowlSurfaces } from './bowl-art.js';
+import { bowlSurfaces, lipRadius } from './bowl-art.js';
 
 const COLUMNS=640;
-const X_LIMIT=3.64;
+const X_LIMIT=lipRadius+.01;
 const DX=2*X_LIMIT/COLUMNS;
 let slices=null;
 

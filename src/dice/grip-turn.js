@@ -1,8 +1,8 @@
 import { gripClearance, guideDie, planRetrieval } from './pickup.js';
 
-// The ink outline fits inside a radius of 1.02 units. In this central region
+// The ink outline fits inside a radius of 0.60 units. In this central region
 // the entire sphere is clear of the base and sides, in any cube orientation.
-const radius = 1.02;
+const radius = 0.60;
 const orders = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
 
 function clearToTurn(dice) {
@@ -35,7 +35,7 @@ export function gatherForTurn(dice, world, step, rim, outside, capture) {
   const angle = Math.atan2(dice[0].position.z, dice[0].position.x);
   const slots = dice.map((_, i) => {
     const a = angle + i * 2 * Math.PI / 3;
-    return { x: 1.48 * Math.cos(a), y: 1.72, z: 1.48 * Math.sin(a) };
+    return { x: 0.88 * Math.cos(a), y: 1.72, z: 0.88 * Math.sin(a) };
   });
   const cost = order => order.reduce((sum, slot, i) => sum + dice[i].position.distanceSquared(slots[slot]), 0);
   const order = orders.reduce((best, next) => cost(next) < cost(best) ? next : best);
@@ -69,7 +69,7 @@ export function liftInGrip(dice, step, rimHeight, capture) {
   const starts = dice.map(b => b.position.y);
   const meanY = starts.reduce((sum, y) => sum + y, 0) / starts.length;
   const rise = rimHeight + gripClearance - meanY;
-  const steps = Math.round(0.32 / step);
+  const steps = Math.round(0.45 / step);
   for (let n = 1; n <= steps; n++) {
     const t = n / steps;
     const ease = t * t * (3 - 2 * t);

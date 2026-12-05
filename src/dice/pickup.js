@@ -3,9 +3,9 @@ import { Vec3 } from '../../vendor/cannon-es.js';
 
 const axes = ['x', 'y', 'z'];
 const tau = 2 * Math.PI;
-// The die drops slightly while the fingers open. A 4.63-unit hold gives
-// about 20.45 cm of clearance at full release (formerly 6.82 cm).
-export const gripClearance = 4.63;
+// The centre drops about .08 units as the fingers open. At 4.5 cm per
+// unit this hold gives a 40.9 cm centre-to-rim clearance at full release.
+export const gripClearance = 9.18;
 
 export function planPickup(starts, random, step, rimHeight) {
   const angle = random() * tau;
@@ -33,7 +33,7 @@ export function planPickup(starts, random, step, rimHeight) {
     const openSteps = Math.round(0.046 / step);
     // As the support slides toward the last fingertip it tips the die.
     const fingerAngle = angle + (i - 1) * 1.6 + (random() - 0.5) * 1.1;
-    const offset = 0.21 + random() * 0.17;
+    const offset = 0.09 + random() * 0.08;
     return { carry: { start, target, endStep: carrySteps }, openStart, openSteps,
       endStep: openStart + openSteps,
       contact: new Vec3(Math.cos(fingerAngle) * offset, 0, Math.sin(fingerAngle) * offset) };
@@ -42,6 +42,8 @@ export function planPickup(starts, random, step, rimHeight) {
 
 // Guide a body to a stationary grip, using the same contact solver as the fall.
 export function guideDie(die, plan, n, step, gravityY) {
+  // A stationary hand can hold long enough for the solver to put the die to sleep.
+  die.wakeUp();
   const duration = plan.endStep * step;
   const t = Math.min(1, (n + 0.5) / plan.endStep);
   const moving = n < plan.endStep;

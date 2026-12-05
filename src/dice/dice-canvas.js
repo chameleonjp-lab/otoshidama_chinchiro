@@ -30,10 +30,10 @@ export function createCanvasDiceView(canvas, camera, dice) {
     if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}
   }
   let baked=null, bakedAt='';
-  const shadow=ring(3.04,-1.93).map(([x,y,z])=>[x+.57,y,z*.62-.14]);
+  const shadow=ring(3.28,-.42).map(([x,y,z])=>[x+.57,y,z*.62-.14]);
   const mouth=ring(RIM_RADIUS,RIM_HEIGHT);
   function drawBowl(){
-    const key=[width,height,camera.position.y,camera.position.z,camera.zoom,canvas.width].join(',');
+    const key=[width,height,camera.position.x,camera.position.y,camera.position.z,camera.zoom,canvas.width].join(',');
     if(key!==bakedAt){
       const scale=Math.min(1.6,canvas.width/width,720/width);
       baked=bowl.project(camera,Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)));bakedAt=key;

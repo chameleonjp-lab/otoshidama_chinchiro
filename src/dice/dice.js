@@ -32,7 +32,7 @@ export function createDiceScene(container, {onImpact} = {}) {
     const width=container.clientWidth,height=container.clientHeight;
     if(!width || !height) return;
     const ratio=width/height;
-    const halfHeight=Math.max(3.95,4.0/ratio);
+    const halfHeight=Math.max(4.55,4.55/ratio);
     camera.left=-halfHeight*ratio;camera.right=-camera.left;
     camera.top=halfHeight;camera.bottom=-halfHeight;
     camera.updateProjectionMatrix();

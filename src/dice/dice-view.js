@@ -22,7 +22,7 @@ export function visiblePitch(dice, faces) {
     }
     return top;
   });
-  for(const degree of [65,72,80,88,89.5]) {
+  for(const degree of [86,89.5,80,72,65]) {
     const pitch = degree * Math.PI/180;
     const direction = new Vector3(0,Math.sin(pitch),Math.cos(pitch));
     const clear = topPoints.every((points,index) => points.every(point => {
