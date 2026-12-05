@@ -49,6 +49,12 @@
   min-width:0;font:650 clamp(1.5rem,7.8cqi,2.375rem)/1.25 system-ui,sans-serif;
   white-space:normal;overflow-wrap:anywhere;
 }
+@container (max-width:19rem){
+  .end-name-printed{display:grid;grid-template-columns:1fr auto;row-gap:2px}
+  .end-name-tag{justify-self:start}
+  .end-name-printed strong{grid-column:1 / -1;grid-row:2}
+  .name-pencil{grid-column:2;grid-row:1}
+}
 .name-pencil{font:1rem/1 system-ui,sans-serif}
 .end-name-printed:focus-visible{outline:3px solid var(--end-accent);outline-offset:3px}
 .end-name-printed:active{transform:translate(1px,1px)}
@@ -65,8 +71,8 @@
 #guide .role-list li>span>span{max-width:100%;overflow-wrap:break-word}
 .top-actions,.home-top{flex-wrap:wrap;max-width:100%}
 .top-actions{justify-content:flex-end}
-.share-button{background:#151515;color:#fff}
-.share-button:hover{background:#303030;color:#fff}
+#resultShare, #homeShare{background:#151515;color:#fff}
+#resultShare:hover, #homeShare:hover{background:#303030;color:#fff}
 #resultRanking:not([hidden]){display:grid;place-items:center;text-align:center;text-decoration:underline;text-underline-offset:.12em}
 @media (min-width:560px) and (max-height:539px) and (orientation:landscape){
   .play[data-screen=score]{min-height:0;grid-template-rows:minmax(0,1fr)}
@@ -76,7 +82,7 @@
   .play[data-screen=score] .duet{min-height:0;overflow-y:auto}
 }
 .home-top{gap:6px}
-.home-top #homeShare{margin-inline-start:auto;background:#151515;color:#fff}
+.home-top #homeShare{margin-inline-start:auto}
 .home-top #homeRanking{text-decoration:none}
 #guide:lang(ja) :is(.guide-lead,#guideP1,#guideP2,#guideRolesTitle,.guide-notes li){
   word-break:keep-all;

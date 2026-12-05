@@ -1,7 +1,8 @@
 import './audio/pachinko-fx.js';
 import { el, ui } from './ui/elements.js';
 import { fmtYen, yen, yenSigned } from './ui/money.js';
-import { createRankingClient, shareUrl } from './game/ranking.js';
+import { createRankingClient } from './game/ranking.js';
+import { bindShareButtons } from './ui/share.js';
 import { renderScore } from './ui/score.js';
 import { translateScreen } from './ui/translations.js';
 import { installTouchControls } from './ui/touch-controls.js';
@@ -502,6 +503,7 @@ function end() {
 
   showDuet(tEndDialogue(purse, summary, titleObj, endingDialogue(purse, summary, titleObj)));
   render();
+  ui.ending.scrollTop = 0;
   sound.finale(tierFor(inDebt ? 0n : purse).index, { bankrupt: bankruptcy, bust: purse === 0n, debtLevel: dTier.level });
 }
 
@@ -864,11 +866,7 @@ ui.playerNamePrinted.onclick = () => {
   ui.playerNameInput.select();
 };
 
-ui.homeShare.onclick = () => window.open(shareUrl(t('docTitle')), '_blank', 'noopener,noreferrer');
-ui.resultShare.onclick = () => window.open(
-  shareUrl(ui.endHeading.textContent, t('netMoney') + ' ' + ui.netMoney.textContent),
-  '_blank', 'noopener,noreferrer'
-);
+bindShareButtons(ui);
 
 el('help').onclick = () => { sound.ui('modalOpen'); ui.guide.showModal(); };
 el('close').onclick = el('understood').onclick = () => { sound.ui('modalClose'); ui.guide.close(); };

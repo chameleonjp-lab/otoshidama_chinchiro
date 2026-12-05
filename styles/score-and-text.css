@@ -1,4 +1,5 @@
 /* Score card: allocate extra height to the award and allow long results to scroll. */
+.play[data-screen=score]{min-height:0}
 .play[data-screen=score] .wallet{display:none}
 .play[data-screen=score] .stage{flex:1 1 auto;min-height:0}
 .play[data-screen=score] .ending{
@@ -25,6 +26,9 @@
 .play[data-screen=score] .end-delta{margin:3px 0 auto;font-size:clamp(.8125rem,3.7cqi,1rem)}
 .play[data-screen=score] .record :is(dt,dd){overflow-wrap:anywhere}
 
+@media (orientation:portrait){
+  .play[data-screen=score] .duet{max-height:25svh;overflow-y:auto}
+}
 .play[data-screen=score] .record{margin-top:6px;gap:5px}
 .play[data-screen=score] .winbar-head{font-size:11px;margin-bottom:2px}
 .play[data-screen=score] .winbar{height:8px}
