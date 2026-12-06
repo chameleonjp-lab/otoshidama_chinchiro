@@ -53,6 +53,12 @@ test('home shares the title; result fallback saves the current PNG and opens X o
     winBarWin:bar(),winBarDraw:bar(),winBarLoss:bar(),
   };
   const share = bindShareButtons(ui,(url,target,features)=>opened.push([new URL(url),target,features]));
+  const previousNavigator = Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  let nativeCalls = 0;
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{
+    canShare: payload => payload.files[0] instanceof File && !('url' in payload),
+    share: async () => { nativeCalls++; },
+  }});
   try {
     ui.homeShare.dispatchEvent(new Event('click'));
     assert.equal(opened[0][0].hostname,'twitter.com');
@@ -74,6 +80,7 @@ test('home shares the title; result fallback saves the current PNG and opens X o
     ]);
     assert.equal(await (await fetch(saved[0])).text(),'current');
     assert.equal(opened.length,2);
+    assert.equal(nativeCalls,0);
     share.clear();
     await assert.rejects(fetch(saved[0]));
     share.prepare(); callbacks[2](null);
@@ -81,5 +88,9 @@ test('home shares the title; result fallback saves the current PNG and opens X o
     assert.equal(saved.length,1);
     assert.equal(opened.length,3);
     assert.equal(opened[2][0].href,compose.href);
-  } finally { share.clear(); }
+  } finally {
+    share.clear();
+    if (previousNavigator) Object.defineProperty(globalThis,'navigator',previousNavigator);
+    else delete globalThis.navigator;
+  }
 });

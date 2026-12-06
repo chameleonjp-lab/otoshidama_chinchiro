@@ -266,7 +266,7 @@ export function bindShareButtons(ui, open = window.open.bind(window)) {
     if(!ready){box.open=true;if(failed)open(post.href,'_blank','noopener,noreferrer');return;}
     const stamp=token,payload={files:[ready.file],text,url:gameUrl};
     let native=false;
-    try{native=!!ready.file&&typeof navigator.share==='function'&&navigator.canShare?.({files:payload.files})===true;}catch{}
+    try{native=!!ready.file&&typeof navigator.share==='function'&&navigator.canShare?.({files:payload.files})===true&&navigator.canShare(payload)===true;}catch{}
     if(!native){box.open=true;save.click();open(post.href,'_blank','noopener,noreferrer');return;}
     busy=true;
     const done=error=>{if(stamp===token){busy=false;if(error&&error.name!=='AbortError')box.open=true;}};
