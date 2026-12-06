@@ -25,27 +25,61 @@ test('X compose includes four lines with one canonical game URL', () => {
   assert.deepEqual(link.searchParams.get('text').split('\n'),['お年玉見習い','最終精算 −1,000円','#お年玉チンチロ',gameUrl]);
 });
 
-test('home and result buttons open X on click with the current result and a single game URL', async () => {
+test('home shares the title; result fallback saves the current PNG and opens X once', async () => {
   const { bindShareButtons } = await import('../src/ui/share.js');
   const { setLang } = await import('../src/i18n/index.js');
   setLang('ja');
-  const ui = {
-    homeShare: new EventTarget(), resultShare: new EventTarget(),
-    endHeading: {textContent: '最初の称号'}, netMoney: {textContent: '±0円'}
+  const nodes = new Map(), callbacks = [], saved = [], opened = [];
+  class Element extends EventTarget {
+    append(...children) { for (const child of children) if (child?.id) nodes.set(child.id, child); }
+    setAttribute() {}
+    removeAttribute(key) { delete this[key]; }
+    querySelector() { return this; }
+    querySelectorAll() { return []; }
+    click() { saved.push(this.href); }
+  }
+  const g = new Proxy({ measureText: s => ({width: s.length * 20}) },
+    { get: (obj,key) => obj[key] ?? (()=>{}) });
+  const doc = {
+    createElement: tag => tag === 'canvas' ? {getContext:()=>g,toBlob:cb=>callbacks.push(cb)} : new Element(),
+    createTextNode: s => s,
+    defaultView: {getComputedStyle:()=>({getPropertyValue:()=>'',backgroundImage:'none'})},
   };
-  const calls = [];
-  bindShareButtons(ui, (url, target, features) => {
-    const parsed = new URL(url);
-    assert.equal(parsed.origin + parsed.pathname, 'https://twitter.com/intent/tweet');
-    assert.deepEqual([target, features], ['_blank', 'noopener,noreferrer']);
-    calls.push(parsed.searchParams.get('text').split('\n'));
-  });
-  ui.homeShare.dispatchEvent(new Event('click'));
-  ui.endHeading.textContent = '二連続オールインの生還者';
-  ui.netMoney.textContent = '＋33,000円';
-  ui.resultShare.dispatchEvent(new Event('click'));
-  assert.deepEqual(calls, [
-    ['お年玉チンチロ', '#お年玉チンチロ', gameUrl],
-    ['二連続オールインの生還者', '最終精算 ＋33,000円', '#お年玉チンチロ', gameUrl]
-  ]);
+  const ending = Object.assign(new Element(), {ownerDocument:doc,dataset:{theme:'win'}});
+  const bar = () => ({style:{width:'0%'}});
+  const ui = {
+    homeShare:new Element(),resultShare:new Element(),ending,
+    endHeading:{textContent:'最初の称号'},netMoney:{textContent:'±0円'},
+    winBarWin:bar(),winBarDraw:bar(),winBarLoss:bar(),
+  };
+  const share = bindShareButtons(ui,(url,target,features)=>opened.push([new URL(url),target,features]));
+  try {
+    ui.homeShare.dispatchEvent(new Event('click'));
+    assert.equal(opened[0][0].hostname,'twitter.com');
+    assert.deepEqual(opened[0][0].searchParams.get('text').split('\n'),['お年玉チンチロ','#お年玉チンチロ',gameUrl]);
+    share.prepare();
+    ui.endHeading.textContent='二連続オールインの生還者';
+    ui.netMoney.textContent='＋33,000円';
+    share.prepare();
+    callbacks[0](new Blob(['stale'],{type:'image/png'}));
+    assert.equal(nodes.get('resultImageSave').href,undefined);
+    callbacks[1](new Blob(['current'],{type:'image/png'}));
+    ui.resultShare.dispatchEvent(new Event('click'));
+    assert.equal(saved.length,1);
+    const [compose,target,features] = opened[1];
+    assert.equal(compose.origin + compose.pathname,'https://x.com/intent/tweet');
+    assert.deepEqual([target,features],['_blank','noopener,noreferrer']);
+    assert.deepEqual(compose.searchParams.get('text').split('\n'),[
+      'お年玉チンチロ','二連続オールインの生還者','最終精算 ＋33,000円','#お年玉チンチロ',gameUrl
+    ]);
+    assert.equal(await (await fetch(saved[0])).text(),'current');
+    assert.equal(opened.length,2);
+    share.clear();
+    await assert.rejects(fetch(saved[0]));
+    share.prepare(); callbacks[2](null);
+    ui.resultShare.dispatchEvent(new Event('click'));
+    assert.equal(saved.length,1);
+    assert.equal(opened.length,3);
+    assert.equal(opened[2][0].href,compose.href);
+  } finally { share.clear(); }
 });

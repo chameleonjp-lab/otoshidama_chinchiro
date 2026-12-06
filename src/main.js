@@ -29,6 +29,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const rateLabel = tier => (t('rateLabels') || {})[tier] || tier;
 
+let resultImageShare;
+let endSnapshot;
 let purse = initialPurse;
 let displayedPurse = initialPurse;
 let wager = 100n;
@@ -393,6 +395,7 @@ function render() {
   ui.bets.inert = state !== 'bet';
   ui.bets.setAttribute('aria-hidden', String(ui.bets.inert));
   ui.ending.hidden = ui.resultShare.hidden = ui.resultRanking.hidden = state !== 'end';
+  if (state !== 'end' && endSnapshot) { endSnapshot = null; resultImageShare?.clear(); }
   ui.play.dataset.screen = state === 'end' ? 'score' : 'match';
   ui.arena.hidden = state === 'end';
   ui.scores.hidden = state === 'end';
@@ -497,13 +500,15 @@ function end() {
   const inDebt = purse < 0n;
   const debt = inDebt ? -purse : 0n;
   const dTier = debtTierFor(debt);
-  renderScore({purse, bankruptcy, summary, titleObj, dTier});
+  endSnapshot = {purse, bankruptcy, summary, titleObj, dTier};
+  renderScore(endSnapshot);
   showPlayerName(!savedPlayerName);
   submitNamedResult();
 
   showDuet(tEndDialogue(purse, summary, titleObj, endingDialogue(purse, summary, titleObj)));
   render();
   ui.ending.scrollTop = 0;
+  resultImageShare?.prepare();
   sound.finale(tierFor(inDebt ? 0n : purse).index, { bankrupt: bankruptcy, bust: purse === 0n, debtLevel: dTier.level });
 }
 
@@ -866,7 +871,7 @@ ui.playerNamePrinted.onclick = () => {
   ui.playerNameInput.select();
 };
 
-bindShareButtons(ui);
+resultImageShare = bindShareButtons(ui);
 
 el('help').onclick = () => { sound.ui('modalOpen'); ui.guide.showModal(); };
 el('close').onclick = el('understood').onclick = () => { sound.ui('modalClose'); ui.guide.close(); };
@@ -928,6 +933,7 @@ document.querySelectorAll('[data-custom]').forEach(btn => {
 
 function applyTranslations() {
   translateScreen();
+  if (state === 'end' && endSnapshot) { renderScore(endSnapshot); resultImageShare?.prepare(); }
   syncSound();
   if (ui.gamePage && !ui.gamePage.hidden) render();
 }
