@@ -1,3 +1,5 @@
+import { createReceiptOutbox, createReceiptBatchClient } from './receipt-batch.js';
+
 export const gameSlug = 'otoshidama_chinchiro';
 export const gameUrl = 'https://chameleonjp-lab.github.io/' + gameSlug + '/';
 const endpoint = 'https://mlpnjgezrnhdxsxolyzj.supabase.co/rest/v1/rpc/';
@@ -8,69 +10,156 @@ export function shareUrl(title, settlement) {
   return 'https://twitter.com/intent/tweet?' + new URLSearchParams({text});
 }
 
-async function request(name, args) {
-  if (location.origin !== new URL(gameUrl).origin) return false;
+const batchNewStartsEnabled = false; // Enable only after the verified server, then test on-device.
+const v2Marker = 'otoshidama.pending.receipts.used.v2';
+const rankingError = error => globalThis.dispatchEvent?.(new CustomEvent('otoshidama-ranking-storage', {detail:{code:'receipt_journal_unavailable'}}));
+async function request(name, args, readBatch=false) {
+  if (globalThis.location?.origin !== new URL(gameUrl).origin) return false;
   const response = await fetch(endpoint + name, {
     method: 'POST', credentials: 'omit', redirect: 'error', keepalive: true,
     headers: { apikey: publishableKey, 'content-type': 'application/json' },
-    signal: AbortSignal.timeout(8000), body: JSON.stringify(args)
+    signal: globalThis.AbortSignal?.timeout?.(8000), body: JSON.stringify(args)
   });
-  return response.ok && await response.json() === true;
+  if (!readBatch) return response.ok && await response.json() === true;
+  if (!response.ok) {
+    const after=response.headers.get('retry-after');
+    return {status:'retry',retry_after_seconds:/^[0-9]+$/.test(after??'')?Number(after):0};
+  }
+  return response.json();
+}
+
+function createBrowserBatch() {
+  if (globalThis.location?.origin !== new URL(gameUrl).origin || !globalThis.indexedDB) return null;
+  const uuid=()=>crypto.randomUUID();
+  return createReceiptBatchClient({
+    outbox:createReceiptOutbox({indexedDB,keyRange:IDBKeyRange,uuid}),uuid,
+    online:()=>navigator.onLine,
+    transport:args=>request('chinchiro_start_batch_v1',args,true),
+    onError:rankingError,
+  });
 }
 
 // Starts and confirmed results have separate keys. A late start acknowledgement
 // must never erase a result that was saved while the request was in flight.
-export function createRankingClient({send = request, storage, newId = () => crypto.randomUUID()} = {}) {
-  const prefix = 'otoshidama.pending.v1.';
+export function createRankingClient({send = request, storage, newId = () => crypto.randomUUID(),
+  enableBatch = batchNewStartsEnabled, batch = createBrowserBatch(), now = Date.now,
+  host = globalThis.window, report = rankingError} = {}) {
+  const legacy = 'otoshidama.pending.v1.';
+  const newer = 'otoshidama.pending.receipts.v2.';
   const pending = new Map();
   const active = new Map();
-  function remember(key, value) {
-    pending.set(key, value);
-    try { storage?.setItem(prefix + key, JSON.stringify(value)); } catch {}
+  const v2Receipts = new Set();
+  const v1Receipts = new Set();
+  const due = new Map();
+  const attempts = new Map();
+  function remember(key, payload) {
+    pending.set(key,payload);
+    try { storage?.setItem(key,JSON.stringify(payload)); } catch(error) { report(error); }
   }
-  function deliver(key) {
-    if (active.has(key)) return active.get(key);
-    const value = pending.get(key);
-    if (!value) return Promise.resolve(true);
-    const operation = (async () => {
-      const start = key.startsWith('start.');
-      if (!start && !await deliver('start.' + value.p_play_id)) return false;
-      if (!await send(start ? 'chinchiro_start_v1' : 'chinchiro_finish_v1', value)) return false;
-      pending.delete(key);
-      try { storage?.removeItem(prefix + key); } catch {}
-      return true;
-    })().catch(() => false).finally(() => active.delete(key));
-    active.set(key, operation);
-    return operation;
+  function forget(key) {
+    pending.delete(key);due.delete(key);attempts.delete(key);
+    try { storage?.removeItem(key); } catch(error) { report(error); }
   }
-  function retry() {
+  function recover() {
     try {
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        if (key?.startsWith(prefix)) {
-          const entry = JSON.parse(storage.getItem(key));
-          if (entry && key.endsWith('.' + entry.p_play_id)) pending.set(key.slice(prefix.length), entry);
+      for(let i=0;i<storage?.length;i++){
+        const key=storage.key(i);
+        const prefix=key?.startsWith(legacy)?legacy:key?.startsWith(newer)?newer:null;
+        if(!prefix) continue;
+        try {
+          const value=JSON.parse(storage.getItem(key));
+          if(value?.p_play_id && key.endsWith('.'+value.p_play_id)){
+            pending.set(key,value);
+            (prefix===newer?v2Receipts:v1Receipts).add(value.p_play_id);
+          }
+        } catch(error) { report(error); }
+      }
+    } catch(error) { report(error); }
+  }
+  const isV2=key=>key.startsWith(newer);
+  function deliver(key, urgent = false) {
+    if(active.has(key)) return active.get(key);
+    const value=pending.get(key);
+    if(!value) return Promise.resolve(true);
+    const v2=isV2(key);
+    if(v2 && (due.get(key)??0)>now()) return Promise.resolve(false);
+    const isStart=key.startsWith((v2?newer:legacy)+'start.');
+    const p=Promise.resolve().then(async()=>{
+      if(v2 && !batch) { report(new Error('Receipt outbox unavailable')); return false; }
+      if(isStart && v2) {
+        await batch.append(value.p_play_id,value.startedAt);
+        forget(key); // Durable IndexedDB receipt, not merely an in-memory send.
+        return true;
+      }
+      if(!isStart) {
+        if(!await deliver((v2?newer:legacy)+'start.'+value.p_play_id,urgent)) return false;
+        if(v2) {
+          const ok=urgent ? await batch.ensureReceipt(value.p_play_id) : (await batch.getStatus(value.p_play_id)).accepted;
+          if(!ok) return false;
         }
       }
-    } catch {}
-    return Promise.all(Array.from(pending.keys(), deliver));
+      const ok=await send(isStart?'chinchiro_start_v1':'chinchiro_finish_v1',value);
+      if(ok) forget(key);
+      return ok;
+    }).catch(error=>{if(v2)report(error);return false;}).then(ok=>{
+      if(v2&&!ok) {
+        const n=(attempts.get(key)??0)+1;attempts.set(key,n);
+        due.set(key,now()+Math.min(300_000,5_000*2**Math.min(6,n)));
+      }
+      return ok;
+    }).finally(()=>active.delete(key));
+    active.set(key,p);
+    return p;
+  }
+  recover();
+  function usedBefore() {
+    try{return storage?.getItem(v2Marker)==='1';}catch{return false;}
+  }
+  function retry(receiptOnly=false) {
+    recover();
+    return Promise.all([...pending.keys()].filter(key=>!receiptOnly||isV2(key)).map(key=>deliver(key)));
+  }
+  if(batch && (enableBatch||usedBefore()||v2Receipts.size>0) && host) {
+    const pump=async(early=false)=>{await retry(true);await batch.flush(early);await retry(true);};
+    host.setInterval(()=>void pump(),5_000);
+    host.addEventListener('pagehide',()=>void batch.flush(true));
+    host.addEventListener('online',()=>void pump());
+    host.document?.addEventListener('visibilitychange',()=>{
+      if(host.document.hidden)void batch.flush(true);else void pump();
+    });
+    void pump();
   }
   return {
     start() {
-      const id = newId();
-      remember('start.' + id, { p_play_id: id });
-      void deliver('start.' + id);
+      const id=newId();
+      if(enableBatch && batch) {
+        try { storage?.setItem(v2Marker,'1'); } catch(error) { report(error); }
+        const key=newer+'start.'+id;
+        v2Receipts.add(id);
+        remember(key,{p_play_id:id,startedAt:now()});
+        void deliver(key);
+      } else {
+        const key=legacy+'start.'+id;
+        v1Receipts.add(id);
+        remember(key,{p_play_id:id});
+        void deliver(key);
+      }
       return id;
     },
-    finish(id, name, record) {
-      const key = 'result.' + id;
-      if (!pending.has(key)) remember(key, {
-        p_play_id: id, p_name: name, p_wins: record.wins, p_losses: record.losses, p_draws: record.draws,
-        p_streak: record.maxStreak, p_single: String(record.maxSingleWin),
-        p_winnings: String(record.winnings), p_loss: String(-record.lossAmount)
+    async finish(id, name, record) {
+      let v2=v2Receipts.has(id);
+      if(!v2 && !v1Receipts.has(id) && batch && (enableBatch||usedBefore())) {
+        try { v2=(await batch.getStatus(id)).known; }
+        catch(error) { report(error); return false; }
+      }
+      const key=(v2?newer:legacy)+'result.'+id;
+      if(!pending.has(key)) remember(key,{
+        p_play_id:id,p_name:name,p_wins:record.wins,p_losses:record.losses,p_draws:record.draws,
+        p_streak:record.maxStreak,p_single:String(record.maxSingleWin),
+        p_winnings:String(record.winnings),p_loss:String(-record.lossAmount)
       });
-      return deliver(key);
+      return deliver(key,true);
     },
-    retry
+    retry,
   };
 }
