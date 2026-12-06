@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {createRankingClient} from '../src/game/ranking.js';
+import {createReceiptBatchClient,playDayJst} from '../src/game/receipt-batch.js';
+
+const disk=new Map();
+const store={get length(){return disk.size;}, key:i=>[...disk.keys()][i],
+  getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
+const turn=()=>new Promise(resolve=>setImmediate(resolve));
+const id=n=>'83f1e99b-1546-4a6f-8870-'+String(n).padStart(12,'0');
+const record={wins:0, losses:0, draws:1, maxStreak:0, maxSingleWin:0n, winnings:0n, lossAmount:0n};
+test('new actual start is durable and finish-time name waits for its receipt; old tab owns legacy keys only',async()=>{
+ const main=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+ const starts=main.match(/function submitNamedResult\(\) \{[\s\S]*?^\}\nfunction startPlay\(\) \{[\s\S]*?^\}/m)?.[0];
+ assert.ok(starts);
+ assert.match(main,/prepare\(\);\s+startPlay\(\);/);
+ assert.match(main,/round\+\+; prepare\(\);/);
+ disk.clear();
+ let time=Date.parse('2026-12-07T14:59:59Z'), n=100, canSend=false;
+ const accepted=new Set(), staged=new Map(), calls=[], retired=[];
+ const batch={
+  append:async (x,t)=>staged.set(x,t),
+  getStatus:async x=>({known:staged.has(x),accepted:accepted.has(x)}),
+  ensureReceipt:async x=>{
+   calls.push(['batch',x]);
+   if(canSend)accepted.add(x);
+   return accepted.has(x);
+  },
+  flush:async()=>false,
+ };
+ const send=async (route,payload)=>{calls.push([route,payload]);return true;};
+ const first=createRankingClient({storage:store,newId:()=>id(++n),enableBatch:true,batch,send,now:()=>time,host:null,report:x=>retired.push(x)});
+ const game=vm.createContext({ranking:first,record,playId:undefined,savedPlayerName:'',resultSubmitted:false});
+ vm.runInContext(starts+'\nstartPlay();',game);
+ const run=game.playId;
+ assert.ok([...disk.keys()].some(k=>k.endsWith('start.'+run)&&k.includes('.receipts.v2.')));
+ vm.runInContext('submitNamedResult();',game);await turn();
+ assert.equal(calls.length,0);
+ time+=2_000;
+ assert.equal(playDayJst(staged.get(run)),'2026-12-07');
+ assert.equal(playDayJst(time),'2026-12-08');
+ vm.runInContext("savedPlayerName='うちゃ'; submitNamedResult(); submitNamedResult();",game);await turn();
+ assert.deepEqual(calls,[['batch',run]]);
+ assert.ok([...disk.keys()].some(k=>k.endsWith('result.'+run)));
+ const oldKeys=[...disk.keys()].filter(k=>k.startsWith('otoshidama.pending.v1.'));
+ assert.deepEqual(oldKeys,[]);
+ // Reopen after switch off: reconstruct pending named result from its dedicated key.
+ canSend=true; accepted.add(run);time+=60_000;
+ const opened=createRankingClient({storage:store,enableBatch:false,batch,send,now:()=>time,host:null,newId:()=>id(++n)});
+ await opened.retry();
+ assert.equal(calls.at(-1)[0],'chinchiro_finish_v1');assert.equal(calls.at(-1)[1].p_name,'うちゃ');
+ assert.equal(calls.at(-1)[1].p_play_id,run);
+ const legacy=opened.start();await turn();
+ assert.equal(calls.at(-1)[0],'chinchiro_start_v1');assert.equal(calls.at(-1)[1].p_play_id,legacy);
+ assert.equal(calls.filter(([x])=>x==='chinchiro_finish_v1').length,1);
+ assert.equal(retired.length,0);
+});
+test('legacy durable pending entries keep independent old transport even after new routing',async()=>{
+ disk.clear();const legacy='otoshidama.pending.v1.';const run=id(500);
+ disk.set(legacy+'start.'+run,JSON.stringify({p_play_id:run}));
+ disk.set(legacy+'result.'+run,JSON.stringify({p_play_id:run,p_name:'fixture'}));
+ const sent=[];
+ const client=createRankingClient({enableBatch:true,batch:{append(){throw Error('must not import v1');}},storage:store,host:null,
+   send:async (route,payload)=>{sent.push([route,payload]);return true;}});
+ await client.retry();assert.deepEqual(sent.map(x=>x[0]),['chinchiro_start_v1','chinchiro_finish_v1']);
+ assert.equal(sent[0][1].p_play_id,run);assert.equal(disk.size,0);
+});
+test('batch transport sends ordered UUIDs, preserves ambiguity and caps urgent attempts',async()=>{
+ let now=Date.parse('2026-12-07T14:59:59Z'),ack=0,n=0;
+ const rows=[1,2].map(seq=>({seq,id:id(seq),day:'2026-12-07'}));
+ const sent=[], replies=[null,{status:'accepted',accepted_through:1},{status:'accepted',accepted_through:2}];
+ const outbox={
+  getStatus:async id=>({known:true,accepted:rows.find(x=>x.id===id).seq<=ack}),
+  claim:async (_t,_f,owner)=>ack>=rows.length?null:{owner,producer:id(30),first:ack+1,rows:rows.slice(ack)},
+  settle:async (_s,result)=>{if(result.status!=='accepted')return false;ack=result.accepted_through;return true;},
+ };
+ const c=createReceiptBatchClient({outbox,now:()=>now,uuid:()=>id(++n),transport:async payload=>{
+   sent.push(payload);const response=replies.shift();if(!response)throw Error('ambiguous response');return response;
+ }});
+ assert.equal(await c.ensureReceipt(id(2)),false);
+ assert.equal(ack,0);
+ const first=sent[0];
+ now+=1000;
+ assert.equal(await c.ensureReceipt(id(2)),true);
+ assert.deepEqual(sent[1],first);
+ assert.deepEqual(sent[2].p_play_ids,[id(2)]);
+ assert.equal(sent[2].p_from,2);
+ assert.equal(ack,2);
+});
