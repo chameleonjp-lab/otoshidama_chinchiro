@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {createRankingClient} from '../src/game/ranking.js';
-import {createReceiptBatchClient,playDayJst} from '../src/game/receipt-batch.js';
+import {createReceiptOutbox,createReceiptBatchClient,playDayJst} from '../src/game/receipt-batch.js';
 
 const disk=new Map();
 const store={get length(){return disk.size;}, key:i=>[...disk.keys()][i],
@@ -88,4 +88,44 @@ test('batch transport sends ordered UUIDs, preserves ambiguity and caps urgent a
  assert.deepEqual(sent[2].p_play_ids,[id(2)]);
  assert.equal(sent[2].p_from,2);
  assert.equal(ack,2);
+});
+
+test('a newer server cursor confirms only the starts in the sent payload', async () => {
+  const meta = new Map([['s', {owner:'sender-a', last:2, ack:0, leaseUntil:20_000, failures:0}]]);
+  const request = operation => {
+    const result = {};
+    queueMicrotask(() => {
+      result.result = operation();
+      result.onsuccess();
+    });
+    return result;
+  };
+  const indexedDB = {
+    open: () => request(() => ({
+      transaction() {
+        const tx = {
+          objectStore: () => ({
+            get: key => request(() => structuredClone(meta.get(key))),
+            put: (value, key) => request(() => {
+              meta.set(key, structuredClone(value));
+              queueMicrotask(() => queueMicrotask(() => tx.oncomplete()));
+            }),
+          }),
+        };
+        return tx;
+      },
+    })),
+  };
+  const outbox = createReceiptOutbox({indexedDB});
+  const sent = {owner:'sender-a', rows:[{seq:1}]};
+  assert.equal(await outbox.settle(sent, {status:'accepted', accepted_through:2}, 60_000, () => 0.5), true);
+  assert.equal(meta.get('s').ack, 1);
+  assert.equal(meta.get('s').last, 2);
+  assert.equal(meta.get('s').due, 120_000);
+
+  // The same stored starts can be retried and acknowledged by a request that actually contains them.
+  meta.get('s').owner = 'sender-b';
+  assert.equal(await outbox.settle({owner:'sender-b', rows:[{seq:2}]},
+    {status:'accepted', accepted_through:2}, 120_000, () => 0.5), true);
+  assert.equal(meta.get('s').ack, 2);
 });
