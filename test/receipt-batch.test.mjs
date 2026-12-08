@@ -247,3 +247,52 @@ test('legacy replay honors either Retry-After seconds or an HTTP date',()=>{
  assert.equal(legacyRetryDelay('garbled',now),0);
  assert.equal(legacyRetryDelay('7200',now),3600000);
 });
+
+function recoveryFixture({terminal}={}) {
+  const meta=new Map([['s',{producer:id(90),owner:'old-inflight',last:3,ack:0,due:0,failures:0,terminal}]]);
+  const rows=[{seq:1,id:id(1),day:'2026-12-08'},{seq:2,id:id(2),day:'2026-12-07'},{seq:3,id:id(3),day:'2026-12-08'}];
+  const result=action=>{const q={};queueMicrotask(()=>{q.result=action();q.onsuccess();});return q;};
+  const indexedDB={open:()=>result(()=>({transaction(){
+    const tx={objectStore:name=>name==='meta'?{
+      get:k=>result(()=>structuredClone(meta.get(k))),put:(value,key)=>result(()=>meta.set(key,structuredClone(value))),
+    }:{
+      getAll:(lo,limit)=>result(()=>rows.filter(r=>r.seq>=lo).slice(0,limit)),
+      index:()=>({get:uuid=>result(()=>rows.find(r=>r.id===uuid))}),
+    }};
+    setImmediate(()=>tx.oncomplete());return tx;
+  }}))};
+  return {meta,rows,outbox:createReceiptOutbox({indexedDB,keyRange:{lowerBound:n=>n},uuid:()=>id(91)})};
+}
+const datedRejection={status:'invalid',reason:'receipt_conflict_or_day_before_rollout',
+  rejection_kind:'before_rollout',rejected_ordinal:2,accepted_through:0};
+test('proved old receipt holds only after a separately acknowledged prefix; stale replies do not count',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const initial=await outbox.claim(60_000,false,'one');
+  await outbox.settle(initial,datedRejection,60_000,()=>0.5);
+  assert.equal(await outbox.claim(119_999,true,'forced'),null);
+  const prefix=await outbox.claim(120_000,false,'two');
+  assert.deepEqual(prefix.rows,[rows[0]]);
+  await outbox.settle(prefix,{status:'accepted',accepted_through:1},120_000,()=>0.5);
+  const proof=await outbox.claim(180_000,false,'three');
+  await outbox.settle(proof,{...datedRejection,accepted_through:1},180_000,()=>0.5);
+  assert.equal(meta.get('s').ack,1);
+  assert.equal(meta.get('s').terminal,'receipt_stream_recovery');
+  const last=await outbox.claim(240_000,false,'four');
+  assert.deepEqual([last.producer,last.first,last.rows],[id(91),1,[rows[2]]]);
+  assert.equal(await outbox.settle(proof,{status:'accepted',accepted_through:3},240_000,()=>0.5),false);
+  await outbox.settle(last,{status:'accepted',accepted_through:1},240_000,()=>0.5);
+  assert.deepEqual(await Promise.all(rows.map(async r=>(await outbox.getStatus(r.id)).accepted)),[true,false,true]);
+  assert.equal(rows[1].day,'2026-12-07');
+});
+test('an old stopped journal probes the original cursor once and does not clear an ambiguous response',async()=>{
+  const {meta,outbox}=recoveryFixture({terminal:datedRejection.reason});
+  assert.equal(await outbox.claim(60_000,true,'start'),null);
+  const sent=await outbox.claim(120_000,false,'probe');
+  assert.equal(sent.producer,id(90));
+  assert.equal(sent.first,1);
+  await outbox.settle(sent,{status:'invalid', reason:datedRejection.reason,accepted_through:0},120_000,()=>0.5);
+  assert.equal(await outbox.claim(300_000,true,'again'),null);
+  assert.equal(meta.get('s').ack,0);
+  assert.equal(meta.get('r').terminal,datedRejection.reason);
+});
+
