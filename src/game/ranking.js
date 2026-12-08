@@ -21,7 +21,14 @@ async function request(name, args, readBatch=false) {
     headers: { apikey: publishableKey, 'content-type': 'application/json' },
     signal: globalThis.AbortSignal?.timeout?.(8000), body: JSON.stringify(args)
   });
-  if (!readBatch) return response.ok && await response.json() === true;
+  if (!readBatch) {
+    if(name==='chinchiro_start_v1' && (response.status===408 || response.status===429 || response.status>=500)) {
+      const raw=response.headers.get('retry-after');
+      const seconds=typeof raw==='string' && /^\d+$/.test(raw)?Number(raw):0;
+      throw Object.assign(new Error('Legacy start is temporarily unavailable'),{retryAfterMs:seconds*1000});
+    }
+    return response.ok && await response.json() === true;
+  }
   if (!response.ok) {
     const after=response.headers.get('retry-after');
     return {status:'retry',retry_after_seconds:/^[0-9]+$/.test(after??'')?Number(after):0};
@@ -44,7 +51,7 @@ function createBrowserBatch() {
 // must never erase a result that was saved while the request was in flight.
 export function createRankingClient({send = request, storage, newId = () => crypto.randomUUID(),
   enableBatch = batchNewStartsEnabled, batch = createBrowserBatch(), staging = batch && globalThis.indexedDB ? createStaging(indexedDB) : null, now = Date.now,
-  host = globalThis.window, report = rankingError} = {}) {
+  legacyLocks = globalThis.navigator?.locks, host = globalThis.window, report = rankingError} = {}) {
   const legacy = 'otoshidama.pending.v1.';
   const newer = 'otoshidama.pending.receipts.v2.';
   const pending = new Map();
@@ -53,6 +60,16 @@ export function createRankingClient({send = request, storage, newId = () => cryp
   const v1Receipts = new Set();
   const due = new Map();
   const attempts = new Map();
+  const legacyFailureKey = playId => 'otoshidama.legacy-start-backoff.'+playId;
+  function legacyRetryAt(playId) {
+    try {
+      const value=Number(storage?.getItem(legacyFailureKey(playId)));
+      return Number.isSafeInteger(value)&&value>now()&&value<=now()+3_600_000?value:0;
+    } catch { return 0; }
+  }
+  function recordLegacyRetry(playId,at) {
+    try { storage?.setItem(legacyFailureKey(playId),String(at)); } catch {}
+  }
   function remember(key, payload) {
     pending.set(key,payload);
     try { storage?.setItem(key,JSON.stringify(payload)); } catch(error) { report(error); }
@@ -83,9 +100,10 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     const value=pending.get(key);
     if(!value) return Promise.resolve(true);
     const v2=isV2(key);
-    if(v2 && (due.get(key)??0)>now()) return Promise.resolve(false);
     const isStart=key.startsWith((v2?newer:legacy)+'start.');
-    const p=Promise.resolve().then(async()=>{
+    if((due.get(key)??0)>now() || (!v2&&isStart&&legacyRetryAt(value.p_play_id)>now())) return Promise.resolve(false);
+    const attempt=async()=>{
+      if(!v2&&isStart&&legacyRetryAt(value.p_play_id)>now())return false;
       if(v2 && !batch) { report(new Error('Receipt outbox unavailable')); return false; }
       if(isStart && v2) {
         if(staging) {
@@ -109,9 +127,45 @@ export function createRankingClient({send = request, storage, newId = () => cryp
         }
       }
       const ok=await send(isStart?'chinchiro_start_v1':'chinchiro_finish_v1',value);
-      if(ok) forget(key);
+      if(ok) {
+        forget(key);
+        if(!v2&&isStart) {
+          try { storage?.removeItem(legacyFailureKey(value.p_play_id)); } catch {}
+        }
+      }
       return ok;
-    }).catch(error=>{if(v2)report(error);return false;}).then(ok=>{
+    };
+    function onAttemptError(error) {
+
+      if(v2)report(error);
+      if(!v2&&isStart) {
+        const n=(attempts.get(key)??0)+1;attempts.set(key,n);
+        const suggested=Number(error?.retryAfterMs);
+        const backoff=5_000*2**Math.min(6,n);
+        const at=Math.max(legacyRetryAt(value.p_play_id),
+          now()+Math.max(Math.min(300_000,backoff),Number.isFinite(suggested)?Math.min(3_600_000,suggested):0));
+        due.set(key,at);
+        recordLegacyRetry(value.p_play_id,at);
+      }
+      return false;
+
+    }
+    const run=()=>attempt().catch(onAttemptError);
+    const p=Promise.resolve().then(async()=>{
+      if(v2||!isStart||typeof legacyLocks?.request!=='function')return run();
+      let started=false;
+      try {
+        return await legacyLocks.request('otoshidama.legacy-start.'+value.p_play_id,
+          {mode:'exclusive',ifAvailable:true},lock=>{
+            if(!lock)return false;
+            started=true;
+            return run();
+          });
+      } catch(error) {
+        if(!started&&['SecurityError','NotSupportedError'].includes(error?.name)) return run();
+        return onAttemptError(error);
+      }
+    }).then(ok=>{
       if(v2&&!ok) {
         const n=(attempts.get(key)??0)+1;attempts.set(key,n);
         due.set(key,now()+Math.min(300_000,5_000*2**Math.min(6,n)));
@@ -191,4 +245,3 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     retry,
   };
 }
-

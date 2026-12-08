@@ -206,3 +206,35 @@ test('corrupted staging and a failed append do not block a separate healthy star
  assert.deepEqual(attempted,[[retry.p_play_id,t],[good.p_play_id,t]]);
  assert.deepEqual(removed,[good.p_play_id]);
 });
+
+test('legacy transient start failure shares backoff across tabs without changing the receipt',async()=>{
+ const originalId=id(701),key='otoshidama.pending.v1.start.'+originalId;
+ const data=new Map([[key,JSON.stringify({p_play_id:originalId})]]);
+ const storage={get length(){return data.size;},key:i=>[...data.keys()][i],
+  getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ let held=false,tick=1,fail=true,release;
+ const wait=new Promise(resolve=>release=resolve);
+ const lockRequest={async request(name,options,run){
+  assert.equal(name,'otoshidama.legacy-start.'+originalId);
+  assert.equal(options.ifAvailable,true);
+  if(held)return run(null);
+  held=true;
+  try{return await run({name});}
+  finally{held=false;}
+ }};
+ const requests=[];
+ const open=()=>createRankingClient({storage,enableBatch:false,batch:null,staging:null,host:null,
+  legacyLocks:lockRequest,now:()=>tick,send:async(method,body)=>{
+   requests.push([method,body]);if(!fail)return true;
+   await wait;throw Object.assign(Error('503'),{retryAfterMs:61000});
+  }});
+ const first=open(), second=open(), sent=first.retry();
+ await turn();await second.retry();
+ assert.deepEqual(requests,[['chinchiro_start_v1',{p_play_id:originalId}]]);
+ release();await sent;
+ assert.equal(data.get(key),JSON.stringify({p_play_id:originalId}));
+ const reopened=open();tick=61000;await reopened.retry();assert.equal(requests.length,1);
+ tick=61001;fail=false;await reopened.retry();
+ assert.deepEqual(requests,[['chinchiro_start_v1',{p_play_id:originalId}],['chinchiro_start_v1',{p_play_id:originalId}]]);
+ assert.equal(data.size,0);
+});
