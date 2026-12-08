@@ -191,3 +191,18 @@ test('a named result submitted before page startup recovery finds the staged rec
  assert.deepEqual(appended,[playId,startedAt]);
  assert.deepEqual(calls,[['chinchiro_finish_v1',playId]]);
 });
+
+test('corrupted staging and a failed append do not block a separate healthy start',async()=>{
+ const {transferStagedStarts}=await import('../src/game/receipt-staging.js');
+ const t=Date.parse('2026-12-08T14:59:59Z');
+ const bad={p_play_id:id(601),startedAt:null};
+ const retry={p_play_id:id(602),startedAt:t};
+ const good={p_play_id:id(603),startedAt:t};
+ const kept=[bad,retry,good], attempted=[], removed=[];
+ const stage={list:async()=>kept,remove:async k=>removed.push(k)};
+ await assert.rejects(transferStagedStarts(stage,{append:async (idAt,time)=>{
+   attempted.push([idAt,time]);if(idAt===retry.p_play_id)throw Error('journal busy');
+ }}),/Invalid start timestamp/);
+ assert.deepEqual(attempted,[[retry.p_play_id,t],[good.p_play_id,t]]);
+ assert.deepEqual(removed,[good.p_play_id]);
+});
