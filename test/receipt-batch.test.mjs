@@ -136,3 +136,73 @@ test('a newer server cursor confirms only the starts in the sent payload', async
     {status:'accepted', accepted_through:2}, 120_000, () => 0.5), true);
   assert.equal(meta.get('s').ack, 2);
 });
+
+
+test('a blocked main journal and a failed localStorage write keep the original record in independent staging',async()=>{
+ const stageRows=new Map(), primary=new Map();
+ const startedAt=Date.parse('2026-12-08T14:59:59Z');
+ const storage={length:0,setItem(){throw new Error('quota');},getItem(){return null;}};
+ const staging={
+  async save(row){if(!stageRows.has(row.p_play_id))stageRows.set(row.p_play_id,row);return stageRows.get(row.p_play_id);},
+  async remove(k){stageRows.delete(k);},
+  async list(){return [...stageRows.values()];},
+  async transferAll(batch){
+   for(const item of await this.list()){
+    await batch.append(item.p_play_id,item.startedAt);
+    await this.remove(item.p_play_id);
+   }
+  }
+ };
+ let unblock;const hold=new Promise(ok=>unblock=ok);
+ const calls=[]; let allowResult=false; let clock=startedAt;
+ const a=createRankingClient({newId:()=>id(401),now:()=>startedAt,storage,staging,enableBatch:true,
+  batch:{append:async()=>hold.then(()=>{throw Error('previous page stopped');})}});
+ const playId=a.start(); await turn();
+ assert.equal(stageRows.get(playId).startedAt,startedAt);
+ assert.equal(primary.size,0);
+ const current=createRankingClient({storage,staging,now:()=>clock,
+  host:{addEventListener(){},setInterval(){},document:{addEventListener(){}}},
+  enableBatch:false,send:async(route,payload)=>{calls.push([route,payload.p_play_id]);return true;},
+  batch:{append:async(key,time)=>{if(!primary.has(key))primary.set(key,time);},
+   getStatus:async key=>({known:primary.has(key),accepted:allowResult&&primary.has(key)}),
+   ensureReceipt:async key=>allowResult&&primary.has(key),flush:async()=>false}
+ });
+ await turn(); assert.deepEqual([...primary],[[playId,startedAt]]);assert.equal(stageRows.size,0);
+ assert.equal(await current.finish(playId,'fixture',record),false);assert.deepEqual(calls,[]);
+ allowResult=true;clock+=60001;
+ assert.equal(await current.finish(playId,'fixture',record),true);
+ assert.deepEqual(calls,[['chinchiro_finish_v1',playId]]);
+ unblock();await turn();
+});
+
+test('a named result submitted before page startup recovery finds the staged receipt rather than using the old sender',async()=>{
+ const playId=id(435),startedAt=Date.parse('2026-12-08T14:59:59Z');
+ let appended=null; const calls=[];
+ const client=createRankingClient({host:null,enableBatch:false,storage:null,
+  staging:{get:async k=>k===playId?{p_play_id:k,startedAt}:undefined},
+  batch:{
+   getStatus:async()=>({known:false,accepted:false}),
+   append:async (k,t)=>{appended=[k,t];},
+   ensureReceipt:async k=>k===appended?.[0]
+  },
+  send:async (route,payload)=>{calls.push([route,payload.p_play_id]);return true;}
+ });
+ assert.equal(await client.finish(playId,'fixture',record),true);
+ assert.deepEqual(appended,[playId,startedAt]);
+ assert.deepEqual(calls,[['chinchiro_finish_v1',playId]]);
+});
+
+test('corrupted staging and a failed append do not block a separate healthy start',async()=>{
+ const {transferStagedStarts}=await import('../src/game/receipt-staging.js');
+ const t=Date.parse('2026-12-08T14:59:59Z');
+ const bad={p_play_id:id(601),startedAt:null};
+ const retry={p_play_id:id(602),startedAt:t};
+ const good={p_play_id:id(603),startedAt:t};
+ const kept=[bad,retry,good], attempted=[], removed=[];
+ const stage={list:async()=>kept,remove:async k=>removed.push(k)};
+ await assert.rejects(transferStagedStarts(stage,{append:async (idAt,time)=>{
+   attempted.push([idAt,time]);if(idAt===retry.p_play_id)throw Error('journal busy');
+ }}),/Invalid start timestamp/);
+ assert.deepEqual(attempted,[[retry.p_play_id,t],[good.p_play_id,t]]);
+ assert.deepEqual(removed,[good.p_play_id]);
+});
