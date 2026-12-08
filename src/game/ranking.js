@@ -1,3 +1,4 @@
+import { createStaging } from './receipt-staging.js';
 import { createReceiptOutbox, createReceiptBatchClient } from './receipt-batch.js';
 
 export const gameSlug = 'otoshidama_chinchiro';
@@ -42,7 +43,7 @@ function createBrowserBatch() {
 // Starts and confirmed results have separate keys. A late start acknowledgement
 // must never erase a result that was saved while the request was in flight.
 export function createRankingClient({send = request, storage, newId = () => crypto.randomUUID(),
-  enableBatch = batchNewStartsEnabled, batch = createBrowserBatch(), now = Date.now,
+  enableBatch = batchNewStartsEnabled, batch = createBrowserBatch(), staging = batch && globalThis.indexedDB ? createStaging(indexedDB) : null, now = Date.now,
   host = globalThis.window, report = rankingError} = {}) {
   const legacy = 'otoshidama.pending.v1.';
   const newer = 'otoshidama.pending.receipts.v2.';
@@ -87,7 +88,16 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     const p=Promise.resolve().then(async()=>{
       if(v2 && !batch) { report(new Error('Receipt outbox unavailable')); return false; }
       if(isStart && v2) {
-        await batch.append(value.p_play_id,value.startedAt);
+        if(staging) {
+          let startedAt=value.startedAt;
+          try { startedAt=(await staging.save({p_play_id:value.p_play_id,startedAt})).startedAt; }
+          catch(error){report(error);}
+          await batch.append(value.p_play_id,startedAt);
+          // Deletion only after the main journal has durably accepted the original ID.
+          try { await staging.remove(value.p_play_id); } catch(error) { report(error); }
+        } else {
+          await batch.append(value.p_play_id,value.startedAt);
+        }
         forget(key); // Durable IndexedDB receipt, not merely an in-memory send.
         return true;
       }
@@ -119,8 +129,17 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     recover();
     return Promise.all([...pending.keys()].filter(key=>!receiptOnly||isV2(key)).map(key=>deliver(key)));
   }
-  if(batch && (enableBatch||usedBefore()||v2Receipts.size>0) && host) {
-    const pump=async(early=false)=>{await retry(true);await batch.flush(early);await retry(true);};
+  if(batch && (enableBatch||usedBefore()||v2Receipts.size>0||staging) && host) {
+    const pump=async(early=false)=>{
+      if(staging) {
+        try {
+          const staged=await staging.list();
+          for(const row of staged) v2Receipts.add(row.p_play_id);
+          await staging.transferAll(batch);
+        } catch(error) {report(error);}
+      }
+      await retry(true);await batch.flush(early);await retry(true);
+    };
     host.setInterval(()=>void pump(),5_000);
     host.addEventListener('pagehide',()=>void batch.flush(true));
     host.addEventListener('online',()=>void pump());
@@ -148,7 +167,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     },
     async finish(id, name, record) {
       let v2=v2Receipts.has(id);
-      if(!v2 && !v1Receipts.has(id) && batch && (enableBatch||usedBefore())) {
+      if(!v2 && !v1Receipts.has(id) && batch && (enableBatch||usedBefore()||staging)) {
         try { v2=(await batch.getStatus(id)).known; }
         catch(error) { report(error); return false; }
       }
@@ -163,3 +182,4 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     retry,
   };
 }
+
