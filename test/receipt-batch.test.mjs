@@ -174,3 +174,20 @@ test('a blocked main journal and a failed localStorage write keep the original r
  assert.deepEqual(calls,[['chinchiro_finish_v1',playId]]);
  unblock();await turn();
 });
+
+test('a named result submitted before page startup recovery finds the staged receipt rather than using the old sender',async()=>{
+ const playId=id(435),startedAt=Date.parse('2026-12-08T14:59:59Z');
+ let appended=null; const calls=[];
+ const client=createRankingClient({host:null,enableBatch:false,storage:null,
+  staging:{get:async k=>k===playId?{p_play_id:k,startedAt}:undefined},
+  batch:{
+   getStatus:async()=>({known:false,accepted:false}),
+   append:async (k,t)=>{appended=[k,t];},
+   ensureReceipt:async k=>k===appended?.[0]
+  },
+  send:async (route,payload)=>{calls.push([route,payload.p_play_id]);return true;}
+ });
+ assert.equal(await client.finish(playId,'fixture',record),true);
+ assert.deepEqual(appended,[playId,startedAt]);
+ assert.deepEqual(calls,[['chinchiro_finish_v1',playId]]);
+});

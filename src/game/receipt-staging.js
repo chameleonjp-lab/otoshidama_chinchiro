@@ -14,6 +14,7 @@ export function createStaging(indexedDB,name='chinchiro-receipt-staging-v1'){
  }
  return {
   save:row=>tx('readwrite',async s=>{const old=await req(s.get(row.p_play_id));if(!old)await req(s.add(row));return old??row;}),
+  get:id=>tx('readonly',s=>req(s.get(id))),
   remove:id=>tx('readwrite',s=>req(s.delete(id))),
   list:()=>tx('readonly',s=>req(s.getAll())),
   async transferAll(outbox) {

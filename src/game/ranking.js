@@ -168,7 +168,16 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     async finish(id, name, record) {
       let v2=v2Receipts.has(id);
       if(!v2 && !v1Receipts.has(id) && batch && (enableBatch||usedBefore()||staging)) {
-        try { v2=(await batch.getStatus(id)).known; }
+        try {
+          const held=await staging?.get?.(id);
+          if(held) {
+            v2=true;
+            v2Receipts.add(id);
+            await batch.append(id,held.startedAt);
+          } else {
+            v2=(await batch.getStatus(id)).known;
+          }
+        }
         catch(error) { report(error); return false; }
       }
       const key=(v2?newer:legacy)+'result.'+id;
