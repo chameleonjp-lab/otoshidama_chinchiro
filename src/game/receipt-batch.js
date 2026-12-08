@@ -91,9 +91,9 @@ export function createReceiptOutbox({indexedDB, keyRange, uuid, dbName='otoshida
         const localReject=data?.rejected_ordinal+offset;
         const isExact=data?.status==='invalid'&&data.reason==='receipt_conflict_or_day_before_rollout'&&
           data.rejection_kind==='before_rollout'&&Number.isSafeInteger(data.rejected_ordinal)&&
-          serverAck===s.ack&&localReject>=sent.rows[0].seq&&localReject<=sent.rows.at(-1).seq;
+          serverAck>=s.ack&&serverAck<localReject&&localReject>=sent.rows[0].seq&&localReject<=sent.rows.at(-1).seq;
         if(isExact && localReject>s.ack+1) {
-          // First replay only the prefix; never infer that a rejected batch credited it.
+          // First replay only the prefix; never infer credit from a rejection, including a newer cursor.
           s.stopBefore=localReject; s.failures=1; s.due=now+minute;
           await request(m.put(s,key)); return false;
         }

@@ -296,3 +296,27 @@ test('an old stopped journal probes the original cursor once and does not clear 
   assert.equal(meta.get('r').terminal,datedRejection.reason);
 });
 
+test('DB cursor ahead after lost acknowledgement must be checked by replaying the prefix',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const initial=await outbox.claim(60_000,false,'first');
+  await outbox.settle(initial,{...datedRejection,accepted_through:1},60_000,()=>0.5);
+  assert.equal(meta.get('s').ack,0);
+  assert.equal((await outbox.getStatus(rows[0].id)).accepted,false);
+  const prefix=await outbox.claim(120_000,false,'prefix');
+  assert.deepEqual(prefix.rows,[rows[0]]);
+  await outbox.settle(prefix,{status:'accepted',accepted_through:1},120_000,()=>0.5);
+  assert.equal((await outbox.getStatus(rows[0].id)).accepted,true);
+  const next=await outbox.claim(180_000,false,'next');
+  await outbox.settle(next,{...datedRejection,accepted_through:1},180_000,()=>0.5);
+  const tail=await outbox.claim(240_000,false,'tail');
+  assert.deepEqual(tail.rows,[rows[2]]);
+  assert.equal((await outbox.getStatus(rows[1].id)).accepted,false);
+});
+test('cursor at the rejected slot is contradictory and cannot retire any receipt',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const initial=await outbox.claim(60_000,false,'first');
+  await outbox.settle(initial,{...datedRejection,accepted_through:2},60_000,()=>0.5);
+  assert.equal(meta.has('r'),false);
+  assert.equal(meta.get('s').ack,0);
+  assert.deepEqual(await Promise.all(rows.map(async row=>(await outbox.getStatus(row.id)).accepted)),[false,false,false]);
+});
