@@ -14,6 +14,13 @@ export function shareUrl(title, settlement) {
 const batchNewStartsEnabled = false; // Enable only after the verified server, then test on-device.
 const v2Marker = 'otoshidama.pending.receipts.used.v2';
 const rankingError = error => globalThis.dispatchEvent?.(new CustomEvent('otoshidama-ranking-storage', {detail:{code:'receipt_journal_unavailable'}}));
+export function legacyRetryDelay(header, now=Date.now()) {
+  if(typeof header!=='string')return 0;
+  const value=header.trim();
+  const ms=/^\d+$/.test(value)?Number(value)*1000:Date.parse(value)-now;
+  return Number.isNaN(ms)?0:Math.max(0,Math.min(3_600_000,ms));
+}
+
 async function request(name, args, readBatch=false) {
   if (globalThis.location?.origin !== new URL(gameUrl).origin) return false;
   const response = await fetch(endpoint + name, {
@@ -23,9 +30,8 @@ async function request(name, args, readBatch=false) {
   });
   if (!readBatch) {
     if(name==='chinchiro_start_v1' && (response.status===408 || response.status===429 || response.status>=500)) {
-      const raw=response.headers.get('retry-after');
-      const seconds=typeof raw==='string' && /^\d+$/.test(raw)?Number(raw):0;
-      throw Object.assign(new Error('Legacy start is temporarily unavailable'),{retryAfterMs:seconds*1000});
+      const retryAfterMs=legacyRetryDelay(response.headers.get('retry-after'));
+      throw Object.assign(new Error('Legacy start is temporarily unavailable'),{retryAfterMs});
     }
     return response.ok && await response.json() === true;
   }

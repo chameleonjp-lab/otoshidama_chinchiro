@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {createRankingClient} from '../src/game/ranking.js';
+import {createRankingClient,legacyRetryDelay} from '../src/game/ranking.js';
 import {createReceiptOutbox,createReceiptBatchClient,playDayJst} from '../src/game/receipt-batch.js';
 
 const disk=new Map();
@@ -237,4 +237,13 @@ test('legacy transient start failure shares backoff across tabs without changing
  tick=61001;fail=false;await reopened.retry();
  assert.deepEqual(requests,[['chinchiro_start_v1',{p_play_id:originalId}],['chinchiro_start_v1',{p_play_id:originalId}]]);
  assert.equal(data.size,0);
+});
+
+test('legacy replay honors either Retry-After seconds or an HTTP date',()=>{
+ const now=Date.parse('2026-12-08T11:00:00Z');
+ assert.equal(legacyRetryDelay(' 61 ',now),61000);
+ assert.equal(legacyRetryDelay(new Date(now+61000).toUTCString(),now),61000);
+ assert.equal(legacyRetryDelay(new Date(now-1000).toUTCString(),now),0);
+ assert.equal(legacyRetryDelay('garbled',now),0);
+ assert.equal(legacyRetryDelay('7200',now),3600000);
 });
