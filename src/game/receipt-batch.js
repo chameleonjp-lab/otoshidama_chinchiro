@@ -119,7 +119,7 @@ export function createReceiptOutbox({indexedDB, keyRange, uuid, dbName='otoshida
           if(progressed) s.lastAcceptedAt=now;
           s.ack=ack;
           if(s.stopBefore===ack+1) delete s.stopBefore;
-          s.failures=partial?s.failures+1:0;
+          s.failures=partial?(progressed?1:s.failures+1):0;
           s.due=complete?0:partial?retryAt(now,s.failures,data,random):now+minute;
           await request(m.put(s,key));return progressed;
         }
