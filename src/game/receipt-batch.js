@@ -90,7 +90,7 @@ export function createReceiptOutbox({indexedDB, keyRange, uuid, dbName='otoshida
         const serverAck=Number.isSafeInteger(cursor)&&cursor>=0&&cursor<=max ? cursor+offset : NaN;
         const localReject=data?.rejected_ordinal+offset;
         const isExact=data?.status==='invalid'&&data.reason==='receipt_conflict_or_day_before_rollout'&&
-          data.rejection_kind==='before_rollout'&&Number.isSafeInteger(data.rejected_ordinal)&&
+          ['before_rollout','receipt_conflict'].includes(data.rejection_kind)&&Number.isSafeInteger(data.rejected_ordinal)&&
           serverAck>=s.ack&&serverAck<localReject&&localReject>=sent.rows[0].seq&&localReject<=sent.rows.at(-1).seq;
         if(isExact && localReject>s.ack+1) {
           // First replay only the prefix; never infer credit from a rejection, including a newer cursor.

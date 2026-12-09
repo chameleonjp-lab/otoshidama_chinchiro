@@ -349,3 +349,37 @@ test('partial acceptance preserves the interval, identity, and ranking receipt b
     assert.equal((await outbox.getStatus(rows[4].id)).accepted,false);
   }
 });
+
+test('exactly identified foreign-game receipt is held and never unlocks its score',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const conflict={...datedRejection,rejection_kind:'receipt_conflict'};
+  const packet=await outbox.claim(60_000,false,'all');
+  await outbox.settle(packet,conflict,60_000,()=>.5);
+  const first=await outbox.claim(120_000,false,'prefix');
+  assert.ok(first,'valid prefix before confirmed conflict must remain sendable');
+  assert.deepEqual(first.rows,[rows[0]]);
+  await outbox.settle(first,{status:'accepted',accepted_through:1},120_000,()=>.5);
+  await outbox.settle(await outbox.claim(180_000,false,'conflict'),{...conflict,accepted_through:1},180_000,()=>.5);
+  const suffix=await outbox.claim(240_000,false,'suffix');
+  assert.deepEqual([suffix.producer,suffix.first,suffix.rows],[id(91),1,[rows[2]]]);
+  await outbox.settle(suffix,{status:'accepted',accepted_through:1},240_000,()=>.5);
+  assert.deepEqual(await Promise.all(rows.map(async r=>(await outbox.getStatus(r.id)).accepted)),[true,false,true]);
+  assert.deepEqual(meta.get('r').held,{2:'receipt_conflict'});
+  assert.equal(rows[1].day,'2026-12-07');
+});
+
+test('ambiguous, contradictory or unknown conflict proof cannot move the cursor',async()=>{
+  for (const proof of [
+    {...datedRejection,rejection_kind:'receipt_conflict',rejected_ordinal:undefined},
+    {...datedRejection,rejection_kind:'receipt_conflict',accepted_through:2},
+    {...datedRejection,rejection_kind:'receipt_conflict',rejected_ordinal:4},
+    {...datedRejection,rejection_kind:'unrecognized'},
+    {...datedRejection,reason:'receipt_conflict',rejection_kind:'receipt_conflict'},
+  ]) {
+    const {meta,rows,outbox}=recoveryFixture();
+    await outbox.settle(await outbox.claim(60_000,false,'claim'),proof,60_000,()=>.5);
+    assert.equal(meta.get('s').ack,0);
+    assert.equal(meta.has('r'),false);
+    assert.deepEqual(await Promise.all(rows.map(async r=>(await outbox.getStatus(r.id)).accepted)),[false,false,false]);
+  }
+});
