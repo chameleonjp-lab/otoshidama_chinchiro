@@ -320,3 +320,23 @@ test('cursor at the rejected slot is contradictory and cannot retire any receipt
   assert.equal(meta.get('s').ack,0);
   assert.deepEqual(await Promise.all(rows.map(async row=>(await outbox.getStatus(row.id)).accepted)),[false,false,false]);
 });
+
+test('partial acceptance preserves the interval, identity, and ranking receipt boundary',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  for(let seq=4;seq<=35;seq++) rows.push({seq,id:id(seq),day:'2026-12-08'});
+  meta.set('s',{...meta.get('s'),last:35});
+  let time=60_000;
+  let packet=await outbox.claim(time,false,'first');
+  for(let through=1;through<=4;through++){
+    assert.ok(packet,'positive partial acknowledgement must not extend the normal interval');
+    assert.equal(packet.first,through);
+    assert.equal(packet.rows[0].id,rows[through-1].id);
+    const wait=through===1?90_000:60_000;
+    assert.equal(await outbox.settle(packet,{status:'accepted',accepted_through:through,retry_after_seconds:wait/1000},time,()=>.5),true);
+    assert.equal((await outbox.getStatus(rows[through-1].id)).accepted,true);
+    assert.equal((await outbox.getStatus(rows[through].id)).accepted,false);
+    assert.equal(await outbox.claim(time+wait-1,'named-result','too-early'),null);
+    time+=wait;
+    packet=await outbox.claim(time,false,'after-'+through);
+  }
+});
