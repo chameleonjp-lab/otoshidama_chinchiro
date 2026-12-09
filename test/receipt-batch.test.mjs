@@ -339,4 +339,13 @@ test('partial acceptance preserves the interval, identity, and ranking receipt b
     time+=wait;
     packet=await outbox.claim(time,false,'after-'+through);
   }
+  for (const wait of [60_000,120_000]) {
+    assert.ok(packet);
+    assert.equal(await outbox.settle(packet,{status:'accepted',accepted_through:4},time,()=>.5),false);
+    assert.equal(await outbox.claim(time+wait-1,'named-result','keep-waiting'),null);
+    time+=wait;
+    packet=await outbox.claim(time,false,'retry-'+wait);
+    assert.equal(packet?.rows[0].id,rows[4].id);
+    assert.equal((await outbox.getStatus(rows[4].id)).accepted,false);
+  }
 });
