@@ -247,3 +247,139 @@ test('legacy replay honors either Retry-After seconds or an HTTP date',()=>{
  assert.equal(legacyRetryDelay('garbled',now),0);
  assert.equal(legacyRetryDelay('7200',now),3600000);
 });
+
+function recoveryFixture({terminal}={}) {
+  const meta=new Map([['s',{producer:id(90),owner:'old-inflight',last:3,ack:0,due:0,failures:0,terminal}]]);
+  const rows=[{seq:1,id:id(1),day:'2026-12-08'},{seq:2,id:id(2),day:'2026-12-07'},{seq:3,id:id(3),day:'2026-12-08'}];
+  const result=action=>{const q={};queueMicrotask(()=>{q.result=action();q.onsuccess();});return q;};
+  const indexedDB={open:()=>result(()=>({transaction(){
+    const tx={objectStore:name=>name==='meta'?{
+      get:k=>result(()=>structuredClone(meta.get(k))),put:(value,key)=>result(()=>meta.set(key,structuredClone(value))),
+    }:{
+      getAll:(lo,limit)=>result(()=>rows.filter(r=>r.seq>=lo).slice(0,limit)),
+      index:()=>({get:uuid=>result(()=>rows.find(r=>r.id===uuid))}),
+    }};
+    setImmediate(()=>tx.oncomplete());return tx;
+  }}))};
+  return {meta,rows,outbox:createReceiptOutbox({indexedDB,keyRange:{lowerBound:n=>n},uuid:()=>id(91)})};
+}
+const datedRejection={status:'invalid',reason:'receipt_conflict_or_day_before_rollout',
+  rejection_kind:'before_rollout',rejected_ordinal:2,accepted_through:0};
+test('proved old receipt holds only after a separately acknowledged prefix; stale replies do not count',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const initial=await outbox.claim(60_000,false,'one');
+  await outbox.settle(initial,datedRejection,60_000,()=>0.5);
+  assert.equal(await outbox.claim(119_999,true,'forced'),null);
+  const prefix=await outbox.claim(120_000,false,'two');
+  assert.deepEqual(prefix.rows,[rows[0]]);
+  await outbox.settle(prefix,{status:'accepted',accepted_through:1},120_000,()=>0.5);
+  const proof=await outbox.claim(180_000,false,'three');
+  await outbox.settle(proof,{...datedRejection,accepted_through:1},180_000,()=>0.5);
+  assert.equal(meta.get('s').ack,1);
+  assert.equal(meta.get('s').terminal,'receipt_stream_recovery');
+  const last=await outbox.claim(240_000,false,'four');
+  assert.deepEqual([last.producer,last.first,last.rows],[id(91),1,[rows[2]]]);
+  assert.equal(await outbox.settle(proof,{status:'accepted',accepted_through:3},240_000,()=>0.5),false);
+  await outbox.settle(last,{status:'accepted',accepted_through:1},240_000,()=>0.5);
+  assert.deepEqual(await Promise.all(rows.map(async r=>(await outbox.getStatus(r.id)).accepted)),[true,false,true]);
+  assert.equal(rows[1].day,'2026-12-07');
+});
+test('an old stopped journal probes the original cursor once and does not clear an ambiguous response',async()=>{
+  const {meta,outbox}=recoveryFixture({terminal:datedRejection.reason});
+  assert.equal(await outbox.claim(60_000,true,'start'),null);
+  const sent=await outbox.claim(120_000,false,'probe');
+  assert.equal(sent.producer,id(90));
+  assert.equal(sent.first,1);
+  await outbox.settle(sent,{status:'invalid', reason:datedRejection.reason,accepted_through:0},120_000,()=>0.5);
+  assert.equal(await outbox.claim(300_000,true,'again'),null);
+  assert.equal(meta.get('s').ack,0);
+  assert.equal(meta.get('r').terminal,datedRejection.reason);
+});
+
+test('DB cursor ahead after lost acknowledgement must be checked by replaying the prefix',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const initial=await outbox.claim(60_000,false,'first');
+  await outbox.settle(initial,{...datedRejection,accepted_through:1},60_000,()=>0.5);
+  assert.equal(meta.get('s').ack,0);
+  assert.equal((await outbox.getStatus(rows[0].id)).accepted,false);
+  const prefix=await outbox.claim(120_000,false,'prefix');
+  assert.deepEqual(prefix.rows,[rows[0]]);
+  await outbox.settle(prefix,{status:'accepted',accepted_through:1},120_000,()=>0.5);
+  assert.equal((await outbox.getStatus(rows[0].id)).accepted,true);
+  const next=await outbox.claim(180_000,false,'next');
+  await outbox.settle(next,{...datedRejection,accepted_through:1},180_000,()=>0.5);
+  const tail=await outbox.claim(240_000,false,'tail');
+  assert.deepEqual(tail.rows,[rows[2]]);
+  assert.equal((await outbox.getStatus(rows[1].id)).accepted,false);
+});
+test('cursor at the rejected slot is contradictory and cannot retire any receipt',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const initial=await outbox.claim(60_000,false,'first');
+  await outbox.settle(initial,{...datedRejection,accepted_through:2},60_000,()=>0.5);
+  assert.equal(meta.has('r'),false);
+  assert.equal(meta.get('s').ack,0);
+  assert.deepEqual(await Promise.all(rows.map(async row=>(await outbox.getStatus(row.id)).accepted)),[false,false,false]);
+});
+
+test('partial acceptance preserves the interval, identity, and ranking receipt boundary',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  for(let seq=4;seq<=35;seq++) rows.push({seq,id:id(seq),day:'2026-12-08'});
+  meta.set('s',{...meta.get('s'),last:35});
+  let time=60_000;
+  let packet=await outbox.claim(time,false,'first');
+  for(let through=1;through<=4;through++){
+    assert.ok(packet,'positive partial acknowledgement must not extend the normal interval');
+    assert.equal(packet.first,through);
+    assert.equal(packet.rows[0].id,rows[through-1].id);
+    const wait=through===1?90_000:60_000;
+    assert.equal(await outbox.settle(packet,{status:'accepted',accepted_through:through,retry_after_seconds:wait/1000},time,()=>.5),true);
+    assert.equal((await outbox.getStatus(rows[through-1].id)).accepted,true);
+    assert.equal((await outbox.getStatus(rows[through].id)).accepted,false);
+    assert.equal(await outbox.claim(time+wait-1,'named-result','too-early'),null);
+    time+=wait;
+    packet=await outbox.claim(time,false,'after-'+through);
+  }
+  for (const wait of [60_000,120_000]) {
+    assert.ok(packet);
+    assert.equal(await outbox.settle(packet,{status:'accepted',accepted_through:4},time,()=>.5),false);
+    assert.equal(await outbox.claim(time+wait-1,'named-result','keep-waiting'),null);
+    time+=wait;
+    packet=await outbox.claim(time,false,'retry-'+wait);
+    assert.equal(packet?.rows[0].id,rows[4].id);
+    assert.equal((await outbox.getStatus(rows[4].id)).accepted,false);
+  }
+});
+
+test('exactly identified foreign-game receipt is held and never unlocks its score',async()=>{
+  const {meta,rows,outbox}=recoveryFixture();
+  const conflict={...datedRejection,rejection_kind:'receipt_conflict'};
+  const packet=await outbox.claim(60_000,false,'all');
+  await outbox.settle(packet,conflict,60_000,()=>.5);
+  const first=await outbox.claim(120_000,false,'prefix');
+  assert.ok(first,'valid prefix before confirmed conflict must remain sendable');
+  assert.deepEqual(first.rows,[rows[0]]);
+  await outbox.settle(first,{status:'accepted',accepted_through:1},120_000,()=>.5);
+  await outbox.settle(await outbox.claim(180_000,false,'conflict'),{...conflict,accepted_through:1},180_000,()=>.5);
+  const suffix=await outbox.claim(240_000,false,'suffix');
+  assert.deepEqual([suffix.producer,suffix.first,suffix.rows],[id(91),1,[rows[2]]]);
+  await outbox.settle(suffix,{status:'accepted',accepted_through:1},240_000,()=>.5);
+  assert.deepEqual(await Promise.all(rows.map(async r=>(await outbox.getStatus(r.id)).accepted)),[true,false,true]);
+  assert.deepEqual(meta.get('r').held,{2:'receipt_conflict'});
+  assert.equal(rows[1].day,'2026-12-07');
+});
+
+test('ambiguous, contradictory or unknown conflict proof cannot move the cursor',async()=>{
+  for (const proof of [
+    {...datedRejection,rejection_kind:'receipt_conflict',rejected_ordinal:undefined},
+    {...datedRejection,rejection_kind:'receipt_conflict',accepted_through:2},
+    {...datedRejection,rejection_kind:'receipt_conflict',rejected_ordinal:4},
+    {...datedRejection,rejection_kind:'unrecognized'},
+    {...datedRejection,reason:'receipt_conflict',rejection_kind:'receipt_conflict'},
+  ]) {
+    const {meta,rows,outbox}=recoveryFixture();
+    await outbox.settle(await outbox.claim(60_000,false,'claim'),proof,60_000,()=>.5);
+    assert.equal(meta.get('s').ack,0);
+    assert.equal(meta.has('r'),false);
+    assert.deepEqual(await Promise.all(rows.map(async r=>(await outbox.getStatus(r.id)).accepted)),[false,false,false]);
+  }
+});

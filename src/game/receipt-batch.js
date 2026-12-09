@@ -49,47 +49,86 @@ export function createReceiptOutbox({indexedDB, keyRange, uuid, dbName='otoshida
     getStatus(id) {
       return tx(async (m,e)=>{
         const row=await request(e.index('id').get(id)); if(!row) return {known:false,accepted:false};
-        const meta=await request(m.get('s'));return {known:true,accepted:row.seq<=meta.ack};
+        const meta=await request(m.get('s'));const recovery=await request(m.get('r')); return {known:true,accepted:row.seq<=(recovery?.ack??meta.ack)&&!recovery?.held?.[row.seq]};
       });
     },
     claim(now,force,owner) {
       return tx(async(m,e)=>{
-        const meta=await request(m.get('s'));
-        if(!meta || meta.last<=meta.ack || meta.terminal || meta.leaseUntil>now ||
+        const journal=await request(m.get('s'));
+        if(!journal) return null;
+        let recovery=await request(m.get('r'));
+        // Probe a generic old rejection once using the same producer and cursor.
+        // Keep the old marker so another tab cannot start a competing replay.
+        if(!recovery && journal.terminal==='receipt_conflict_or_day_before_rollout' && journal.last>journal.ack) {
+          recovery={producer:journal.producer,offset:0,ack:journal.ack,failures:1,due:now+minute};
+          await request(m.put(recovery,'r'));
+        }
+        const meta=recovery??journal;
+        if(journal.last<=meta.ack || meta.terminal || meta.leaseUntil>now ||
             (meta.due>now && (!force || meta.failures>0))) return null;
         // A named finish still verifies its start; a closing tab never skips this interval.
         if(force!=='named-result' && Number.isSafeInteger(meta.lastAcceptedAt) && now<meta.lastAcceptedAt+minute) return null;
         const first=meta.ack+1;
-        const rows=await request(e.getAll(keyRange.lowerBound(first),30));
+        const span=meta.stopBefore ? Math.min(30,meta.stopBefore-first) : 30;
+        if(span<1) return null;
+        const rows=await request(e.getAll(keyRange.lowerBound(first),span));
         if(rows.length===0 || rows[0].seq!==first ||
             rows.some((row,i)=>row.seq!==first+i)) throw new Error('Start journal has a sequence gap');
         meta.owner=owner;meta.leaseUntil=now+20_000;
-        await request(m.put(meta,'s'));return {owner,producer:meta.producer,first,rows};
+        await request(m.put(meta,recovery?'r':'s'));return {owner,producer:meta.producer,first:first-(meta.offset??0),rows};
       });
     },
     settle(sent, data, now, random) {
       return tx(async(m)=>{
-        const s=await request(m.get('s'));if(!s||s.owner!==sent.owner) return false;
+        const journal=await request(m.get('s'));
+        const recovery=await request(m.get('r'));
+        const s=recovery??journal, key=recovery?'r':'s';
+        if(!s||s.owner!==sent.owner||s.producer!==sent.producer) return false;
         s.owner=null;s.leaseUntil=0;
-        const serverAck=data?.accepted_through;
+        const offset=s.offset??0;
+        const cursor=data?.accepted_through;
+        const serverAck=Number.isSafeInteger(cursor)&&cursor>=0&&cursor<=max ? cursor+offset : NaN;
+        const localReject=data?.rejected_ordinal+offset;
+        const isExact=data?.status==='invalid'&&data.reason==='receipt_conflict_or_day_before_rollout'&&
+          ['before_rollout','receipt_conflict'].includes(data.rejection_kind)&&Number.isSafeInteger(data.rejected_ordinal)&&
+          serverAck>=s.ack&&serverAck<localReject&&localReject>=sent.rows[0].seq&&localReject<=sent.rows.at(-1).seq;
+        if(isExact && localReject>s.ack+1) {
+          // First replay only the prefix; never infer credit from a rejection, including a newer cursor.
+          s.stopBefore=localReject; s.failures=1; s.due=now+minute;
+          await request(m.put(s,key)); return false;
+        }
+        if(isExact) {
+          const producer=uuid();
+          if(!uuidV4.test(producer)||producer===s.producer) throw new Error('Invalid replacement receipt stream');
+          const row=sent.rows[0];
+          // Keep the original dated row and globally unique receipt in entries.
+          // Older tabs still append to the journal, but cannot send or mark held rows accepted.
+          journal.terminal='receipt_stream_recovery';
+          journal.owner=null; journal.leaseUntil=0;
+          await request(m.put(journal,'s'));
+          await request(m.put({producer,offset:row.seq,ack:row.seq,failures:1,due:now+minute,
+            held:{...s.held,[row.seq]:data.rejection_kind}},'r'));
+          return false;
+        }
         if(data?.status==='accepted' && Number.isSafeInteger(serverAck) && serverAck>=s.ack && serverAck<=max) {
           // The server can return its current cursor on a duplicate request.
           // Confirm only IDs/dates present in this particular payload.
           const ack=Math.min(serverAck,sent.rows.at(-1).seq);
-          const progressed=ack>s.ack; const complete=ack>=s.last;
+          const progressed=ack>s.ack; const complete=ack>=journal.last;
           const partial=ack<sent.rows.at(-1).seq;
           if(progressed) s.lastAcceptedAt=now;
           s.ack=ack;
-          s.failures=partial?s.failures+1:0;
+          if(s.stopBefore===ack+1) delete s.stopBefore;
+          s.failures=partial?(progressed?1:s.failures+1):0;
           s.due=complete?0:partial?retryAt(now,s.failures,data,random):now+minute;
-          await request(m.put(s,'s'));return progressed;
+          await request(m.put(s,key));return progressed;
         }
         if(data?.status==='invalid'&&['invalid_input','slot_conflict','receipt_conflict',
           'receipt_conflict_or_day_before_rollout'].includes(data.reason)) {
-          s.terminal=data.reason;await request(m.put(s,'s'));return false;
+          s.terminal=data.reason;await request(m.put(s,key));return false;
         }
         s.failures++;s.due=retryAt(now,s.failures,data,random);
-        await request(m.put(s,'s'));return false;
+        await request(m.put(s,key));return false;
       });
     },
   };
@@ -130,3 +169,4 @@ export function createReceiptBatchClient({outbox,transport,uuid,now=Date.now,onl
     }
   };
 }
+
