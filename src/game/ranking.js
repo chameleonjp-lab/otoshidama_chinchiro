@@ -33,7 +33,13 @@ async function request(name, args, readBatch=false) {
       const retryAfterMs=legacyRetryDelay(response.headers.get('retry-after'));
       throw Object.assign(new Error('Legacy start is temporarily unavailable'),{retryAfterMs});
     }
-    return response.ok && await response.json() === true;
+    if(!response.ok) return false;
+    const accepted=await response.json();
+    // The legacy RPC returns the same boolean for intake pressure and other
+    // refusals. Keep a valid pending record; do not assume a terminal rejection.
+    if(name==='chinchiro_start_v1' && accepted===false)
+      throw Object.assign(new Error('Legacy start not yet accepted'),{retryAfterMs:60_000});
+    return accepted===true;
   }
   if (!response.ok) {
     const after=response.headers.get('retry-after');
@@ -68,6 +74,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
   const attempts = new Map();
   const durableLegacyStarts = new Set();
   let legacyTimer = null;
+  let nextLegacyAutoSend=0, drainingLegacyTimer=false;
   const legacyFailureKey = playId => 'otoshidama.legacy-start-backoff.'+playId;
   function legacyRetryAt(playId) {
     try {
@@ -112,7 +119,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     if(typeof host?.setTimeout!=='function'||typeof host.clearTimeout!=='function') return;
     if(legacyTimer!==null) host.clearTimeout(legacyTimer);
     legacyTimer=null;
-    if(host.navigator?.onLine===false||host.document?.hidden) return;
+    if(drainingLegacyTimer||host.navigator?.onLine===false||host.document?.hidden) return;
     let next=Infinity;
     for(const [key,value] of pending) {
       if(!key.startsWith(legacy+'start.')||active.has(key)) continue;
@@ -123,21 +130,26 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     legacyTimer=host.setTimeout(async()=>{
       legacyTimer=null;
       if(host.navigator?.onLine===false||host.document?.hidden) return;
-      await Promise.all([...pending].map(async ([key,value])=>{
-        if(!key.startsWith(legacy+'start.')||active.has(key)) return;
-        const at=Math.max(due.get(key)??0,legacyRetryAt(value.p_play_id));
-        if(at===0||at>now()) return;
+      const ready=[...pending].filter(([key])=>key.startsWith(legacy+'start.')&&!active.has(key))
+        .map(([key,value])=>({key,value,at:Math.max(due.get(key)??0,legacyRetryAt(value.p_play_id))}))
+        .filter(entry=>entry.at>0&&entry.at<=now()).sort((a,b)=>a.at-b.at);
+      if(!ready.length) {scheduleLegacyRetry();return;}
+      const {key,value}=ready[0];
+      drainingLegacyTimer=true;
+      nextLegacyAutoSend=now()+5_000;
+      try {
         let acknowledgedHere=false;
         await deliver(key,false,()=>{acknowledgedHere=true;});
-        // A different tab may have accepted this start and be sending its
-        // result already. Only the tab which got the acknowledgement advances it.
+        // Only the tab which got the acknowledgement advances that result.
         if(acknowledgedHere) {
           recover();
           await deliver(legacy+'result.'+value.p_play_id);
         }
-      }));
-      scheduleLegacyRetry();
-    },Math.max(0,next-now()));
+      } finally {
+        drainingLegacyTimer=false;
+        scheduleLegacyRetry();
+      }
+    },Math.max(0,Math.max(next,nextLegacyAutoSend)-now()));
   }
   const isV2=key=>key.startsWith(newer);
   function deliver(key, urgent = false, onStartAccepted) {
