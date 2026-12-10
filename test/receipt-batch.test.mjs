@@ -459,3 +459,64 @@ test('a second foreground tab skips a settled start while the first tab sends it
  } finally {finishRelease();await Promise.all([first,second]);}
  assert.equal(memory.size,0);
 });
+
+test('a legacy HTTP 200 false holds a named result and retries after the intake window', async t => {
+ const memory=new Map(),timers=new Map(),calls=[];
+ const storage={get length(){return memory.size;},key:i=>[...memory.keys()][i],
+  getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
+ let clock=10,ticket=0;
+ const host={navigator:{onLine:true},document:{hidden:false},
+  setTimeout(fn,delay){timers.set(++ticket,{fn,at:clock+delay});return ticket;},
+  clearTimeout(key){timers.delete(key);}};
+ const run=id(903);
+ t.mock.property(globalThis,'fetch',async (url,{body})=>{
+  calls.push([clock,url.split('/').at(-1),JSON.parse(body).p_play_id]);
+  return new Response(calls.length===1?'false':'true',{status:200});
+ });
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'location');
+ Object.defineProperty(globalThis,'location',{configurable:true,value:{origin:'https://chameleonjp-lab.github.io'}});
+ t.after(()=>{if(previous)Object.defineProperty(globalThis,'location',previous);else delete globalThis.location;});
+ const client=createRankingClient({host,storage,batch:null,enableBatch:false,now:()=>clock,newId:()=>run});
+ async function tick(at) {
+  clock=at;
+  for(const [key,job] of [...timers]) if(job.at<=clock){timers.delete(key);await job.fn();}
+  await turn();
+ }
+ assert.equal(client.start(),run);
+ await turn();
+ assert.equal(await client.finish(run,'保留',record),false);
+ await tick(60_009);
+ assert.deepEqual(calls,[[10,'chinchiro_start_v1',run]]);
+ await tick(60_010);
+ assert.deepEqual(calls,[[10,'chinchiro_start_v1',run],[60_010,'chinchiro_start_v1',run],[60_010,'chinchiro_finish_v1',run]]);
+ assert.equal(timers.size,0);
+ assert.equal(memory.size,0);
+});
+
+test('automatic retries pace multiple starts due at the same time within one tab', async () => {
+ const timers=new Map(),calls=[];
+ let clock=0,ticket=0,counter=910;
+ const host={navigator:{onLine:true},document:{hidden:false},
+  setTimeout(fn,delay){timers.set(++ticket,{fn,at:clock+delay});return ticket;},
+  clearTimeout(key){timers.delete(key);}};
+ const tries=new Map();
+ const client=createRankingClient({host,storage:null,batch:null,enableBatch:false,now:()=>clock,newId:()=>id(++counter),
+  send:async(_route,{p_play_id})=>{
+   calls.push([clock,p_play_id]);
+   if(!tries.has(p_play_id)) {
+    tries.set(p_play_id,true);
+    throw Object.assign(Error('503'),{retryAfterMs:60_000});
+   }
+   return true;
+  }});
+ for(let i=0;i<3;i++) client.start();
+ await turn();
+ assert.equal(timers.size,1);
+ async function tick(at) {
+  clock=at;
+  for(const [key,job] of [...timers]) if(job.at<=clock){timers.delete(key);await job.fn();}
+ }
+ for(const n of [59_999,60_000,64_999,65_000,69_999,70_000])await tick(n);
+ assert.deepEqual(calls.slice(3),[[60_000,id(911)],[65_000,id(912)],[70_000,id(913)]]);
+ assert.equal(timers.size,0);
+});
