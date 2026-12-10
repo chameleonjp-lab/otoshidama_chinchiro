@@ -127,13 +127,20 @@ export function createRankingClient({send = request, storage, newId = () => cryp
         if(!key.startsWith(legacy+'start.')||active.has(key)) return;
         const at=Math.max(due.get(key)??0,legacyRetryAt(value.p_play_id));
         if(at===0||at>now()) return;
-        if(await deliver(key)) await deliver(legacy+'result.'+value.p_play_id);
+        let acknowledgedHere=false;
+        await deliver(key,false,()=>{acknowledgedHere=true;});
+        // A different tab may have accepted this start and be sending its
+        // result already. Only the tab which got the acknowledgement advances it.
+        if(acknowledgedHere) {
+          recover();
+          await deliver(legacy+'result.'+value.p_play_id);
+        }
       }));
       scheduleLegacyRetry();
     },Math.max(0,next-now()));
   }
   const isV2=key=>key.startsWith(newer);
-  function deliver(key, urgent = false) {
+  function deliver(key, urgent = false, onStartAccepted) {
     if(active.has(key)) return active.get(key);
     const value=pending.get(key);
     if(!value) return Promise.resolve(true);
@@ -182,6 +189,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
         forget(key);
         if(!v2&&isStart) {
           try { storage?.removeItem(legacyFailureKey(value.p_play_id)); } catch {}
+          onStartAccepted?.();
         }
       }
       return ok;
