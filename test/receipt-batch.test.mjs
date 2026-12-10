@@ -414,3 +414,48 @@ test('transient legacy start replays at its deadline without a user event', asyn
  assert.equal(timers.size,0);
  assert.equal(memory.size,0);
 });
+
+test('a second foreground tab skips a settled start while the first tab sends its result', async () => {
+ const memory=new Map(),calls=[],contexts=[];
+ const storage={get length(){return memory.size;},key:i=>[...memory.keys()][i],
+  getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
+ let clock=1;
+ const run=id(902);
+ let finishRelease;
+ const finishWait=new Promise(resolve=>{finishRelease=resolve;});
+ const startHeld=new Set();
+ const locks={async request(name,_options,fn){
+  if(startHeld.has(name))return fn(null);
+  startHeld.add(name);try{return await fn({});}finally{startHeld.delete(name);}
+ }};
+ const send=async(route,body)=>{
+  calls.push([route,body.p_play_id]);
+  if(calls.length===1) throw Object.assign(Error('503'),{retryAfterMs:61_000});
+  if(route==='chinchiro_finish_v1')await finishWait;
+  return true;
+ };
+ const tab=()=>{
+  const timers=new Map();let seq=0;
+  const host={navigator:{onLine:true},document:{hidden:false},
+   setTimeout(fn,delay){timers.set(++seq,{fn,at:clock+delay});return seq;},clearTimeout(key){timers.delete(key);}};
+  const client=createRankingClient({host,storage,batch:null,enableBatch:false,legacyLocks:locks,
+   now:()=>clock,newId:()=>run,send});
+  contexts.push({timers,client});return client;
+ };
+ function fire(index){
+  const timers=contexts[index].timers;
+  const jobs=[...timers].filter(([,job])=>job.at<=clock);
+  for(const [key] of jobs)timers.delete(key);
+  return Promise.all(jobs.map(([,job])=>job.fn()));
+ }
+ const a=tab();a.start();await turn();
+ assert.equal(await a.finish(run,'保持',record),false);
+ const b=tab();await b.retry();
+ clock=61_001;
+ const first=fire(0);await turn();
+ const second=fire(1);await turn();
+ try {
+  assert.deepEqual(calls.map(([route])=>route),['chinchiro_start_v1','chinchiro_start_v1','chinchiro_finish_v1']);
+ } finally {finishRelease();await Promise.all([first,second]);}
+ assert.equal(memory.size,0);
+});
