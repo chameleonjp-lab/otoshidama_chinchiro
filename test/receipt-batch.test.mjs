@@ -383,3 +383,34 @@ test('ambiguous, contradictory or unknown conflict proof cannot move the cursor'
     assert.deepEqual(await Promise.all(rows.map(async r=>(await outbox.getStatus(r.id)).accepted)),[false,false,false]);
   }
 });
+
+test('transient legacy start replays at its deadline without a user event', async () => {
+ const memory=new Map(),timers=new Map(),calls=[];
+ const storage={get length(){return memory.size;},key:i=>[...memory.keys()][i],
+  getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
+ let clock=0,ticket=0;
+ const host={navigator:{onLine:true},document:{hidden:false},
+  setTimeout(fn,delay){timers.set(++ticket,{fn,at:clock+delay});return ticket;},
+  clearTimeout(key){timers.delete(key);}};
+ const run=id(901);
+ const client=createRankingClient({host,storage,batch:null,enableBatch:false,now:()=>clock,newId:()=>run,
+  send:async (route,body)=>{
+   calls.push([clock,route,body.p_play_id]);
+   if(calls.length===1) throw Object.assign(Error('503'),{retryAfterMs:61_000});
+   return true;
+  }});
+ async function tick(at) {
+  clock=at;
+  for(const [key,job] of [...timers]) if(job.at<=clock){timers.delete(key);await job.fn();}
+  await turn();
+ }
+ assert.equal(client.start(),run);
+ await turn();
+ assert.equal(await client.finish(run,'保持',record),false);
+ await tick(60_999);
+ assert.deepEqual(calls,[[0,'chinchiro_start_v1',run]]);
+ await tick(61_000);
+ assert.deepEqual(calls,[[0,'chinchiro_start_v1',run],[61_000,'chinchiro_start_v1',run],[61_000,'chinchiro_finish_v1',run]]);
+ assert.equal(timers.size,0);
+ assert.equal(memory.size,0);
+});
