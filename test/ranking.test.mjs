@@ -132,3 +132,46 @@ test('a stalled ranking response body times out where AbortSignal.timeout is abs
   assert.equal(aborted,true);
   assert.equal(cleared,1);
 });
+
+test('cold IndexedDB denial does not stop legacy play and schedules one recovery probe', async () => {
+  const names=['location','indexedDB','fetch'];
+  const previous=names.map(name=>Object.getOwnPropertyDescriptor(globalThis,name));
+  let reads=0, supports=false, opened=[], delays=[], polling=[], calls=[], handlers=[];
+  const store={get length(){return this.rows.size},rows:new Map(),getItem(k){return this.rows.get(k)??null;},
+    setItem(k,v){this.rows.set(k,v);},removeItem(k){this.rows.delete(k);},key(i){return [...this.rows.keys()][i];}};
+  const fakeHost={
+    setTimeout(fn,delay){delays.push({fn,delay});return delays.length;},clearTimeout(){},
+    setInterval(fn,delay){polling.push({fn,delay});return polling.length;},
+    addEventListener(name){handlers.push(name);},document:{addEventListener(name){handlers.push(name);}},
+  };
+  const browserFactory={open(name){opened.push(name);return {};}}; // Do not complete DB requests or call any server.
+  const id='11111111-1111-4111-8111-111111111111';
+  try {
+    Object.defineProperty(globalThis,'location',{configurable:true,value:{origin:new URL(gameUrl).origin}});
+    Object.defineProperty(globalThis,'indexedDB',{configurable:true,get(){
+      reads++;
+      if(!supports)throw new DOMException('temporary storage denial','SecurityError');
+      return browserFactory;
+    }});
+    Object.defineProperty(globalThis,'fetch',{configurable:true,value:async()=>{throw Error('network is forbidden');}});
+    const client=createRankingClient({storage:store,host:fakeHost,newId:()=>id,
+      send:async(...args)=>{calls.push(args);return true;},report(){}});
+    assert.equal(client.start(),id);
+    await client.retry();
+    assert.deepEqual(calls,[['chinchiro_start_v1',{p_play_id:id}]]);
+    assert.equal(reads,1);
+    assert.deepEqual(delays.map(t=>t.delay),[30000]);
+    assert.deepEqual(polling,[]);
+    supports=true;delays[0].fn();
+    assert.deepEqual(polling.map(t=>t.delay),[5000]);
+    assert.deepEqual(handlers,['pagehide','online','visibilitychange']);
+    assert.equal(opened[0],'chinchiro-receipt-staging-v1');
+    await client.retry();
+    assert.equal(calls.length,1);
+  } finally {
+    for(const [i,name] of names.entries()) {
+      if(previous[i])Object.defineProperty(globalThis,name,previous[i]);
+      else delete globalThis[name];
+    }
+  }
+});
