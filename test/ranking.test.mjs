@@ -162,12 +162,21 @@ test('cold IndexedDB denial does not stop legacy play and schedules one recovery
     assert.equal(reads,1);
     assert.deepEqual(delays.map(t=>t.delay),[30000]);
     assert.deepEqual(polling,[]);
-    supports=true;delays[0].fn();
+    store.setItem('otoshidama.pending.receipts.used.v2','1');
+    const counts={wins:1,losses:0,draws:0,maxStreak:1,maxSingleWin:1n,winnings:1n,lossAmount:0n};
+    assert.equal(await client.finish('22222222-2222-4222-8222-222222222222','test',counts),false,
+      'do not misclassify an old result while its receipt journal is inaccessible');
+    assert.equal(await client.finish(id,'test',counts),true,'known legacy remains independent');
+    delays[0].fn(); // Still denied at the first timer callback.
+    assert.equal(reads,2);
+    assert.deepEqual(delays.map(t=>t.delay),[30000,30000]);
+    assert.deepEqual(polling,[]);
+    supports=true;delays[1].fn();
     assert.deepEqual(polling.map(t=>t.delay),[5000]);
     assert.deepEqual(handlers,['pagehide','online','visibilitychange']);
     assert.equal(opened[0],'chinchiro-receipt-staging-v1');
     await client.retry();
-    assert.equal(calls.length,1);
+    assert.deepEqual(calls.map(([op,payload])=>[op,payload.p_play_id]),[['chinchiro_start_v1',id],['chinchiro_finish_v1',id]]);
   } finally {
     for(const [i,name] of names.entries()) {
       if(previous[i])Object.defineProperty(globalThis,name,previous[i]);
