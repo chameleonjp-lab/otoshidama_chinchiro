@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {createRankingClient, gameUrl, shareUrl} from '../src/game/ranking.js';
 
 test('a failed start and confirmed result recover after a reload in the right order', async () => {
@@ -93,4 +95,40 @@ test('home shares the title; result fallback saves the current PNG and opens X o
     if (previousNavigator) Object.defineProperty(globalThis,'navigator',previousNavigator);
     else delete globalThis.navigator;
   }
+});
+
+function rankingTransport(fetch,{at=Date.parse('2026-12-06T14:59:59Z'),schedule=setTimeout,cancel=clearTimeout}={}){
+  const source=readFileSync(new URL('../src/game/ranking.js',import.meta.url),'utf8');
+  const from=source.indexOf('export function legacyRetryDelay'),to=source.indexOf('function createBrowserBatch',from);
+  assert.ok(from>=0&&to>from);
+  const transport=source.slice(from,to).replace('export function legacyRetryDelay','function legacyRetryDelay');
+  return runInNewContext(transport+'\nrequest',{
+    URL,gameUrl,location:new URL(gameUrl),fetch,
+    endpoint:'https://example.invalid/',publishableKey:'fixture',
+    Date:class extends Date{static now(){return at;}},
+    AbortSignal:{},AbortController,setTimeout:schedule,clearTimeout:cancel,
+  });
+}
+test('batch transport retains 429 seconds and 503 HTTP-date delays',async()=>{
+  const at=Date.parse('2026-12-06T14:59:59Z');
+  for(const [status,value,wanted] of [[429,'600',600],[503,new Date(at+600_000).toUTCString(),600],[503,null,0]]){
+    const request=rankingTransport(async()=>({ok:false,status,headers:{get:()=>value}}),{at});
+    const out=await request('fixture',{},true);
+    assert.equal(out.status,'retry');
+    assert.equal(out.retry_after_seconds,wanted);
+  }
+});
+test('a stalled ranking response body times out where AbortSignal.timeout is absent',async()=>{
+  let expire,cleared=0,aborted=false,entered;
+  const bodyRead=new Promise(resolve=>{entered=resolve;});
+  const request=rankingTransport(async(_url,options)=>{
+    assert.ok(options.signal);
+    options.signal.addEventListener('abort',()=>{aborted=true;});
+    return {ok:true,json:()=>{entered();return new Promise(()=>{});}};
+  },{schedule(fn,delay){assert.equal(delay,8000);expire=fn;return 1;},cancel(){cleared++;}});
+  const inFlight=request('fixture',{},true);
+  await bodyRead;expire();
+  await assert.rejects(inFlight,/Ranking response deadline/);
+  assert.equal(aborted,true);
+  assert.equal(cleared,1);
 });
