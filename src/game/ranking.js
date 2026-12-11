@@ -22,7 +22,7 @@ export function legacyRetryDelay(header, now=Date.now()) {
 }
 
 async function request(name, args, readBatch=false) {
-  if (globalThis.location?.origin !== new URL(gameUrl).origin) return false;
+  if (!(globalThis.location?.origin === "https://chameleonjp-lab.github.io" || globalThis.location?.origin === "https://chameleonjp.com")) return false;
   const controller = typeof globalThis.AbortController === 'function' ? new globalThis.AbortController() : null;
   let timer;
   const deadline = new Promise((_, reject) => {
@@ -77,7 +77,7 @@ function createBrowserBatch(factory) {
 export function createRankingClient({send = request, storage, newId = () => crypto.randomUUID(),
   enableBatch = batchNewStartsEnabled, batch, staging, now = Date.now,
   legacyLocks = globalThis.navigator?.locks, host = globalThis.window, report = rankingError} = {}) {
-  const browserBatch = batch === undefined && globalThis.location?.origin === new URL(gameUrl).origin;
+  const browserBatch = batch === undefined && (globalThis.location?.origin === "https://chameleonjp-lab.github.io" || globalThis.location?.origin === "https://chameleonjp.com");
   const browserStaging = staging === undefined && (browserBatch || !!batch);
   let browserUnavailable = false, storageRetry = null, batchPumpStarted = false;
   const legacy = 'otoshidama.pending.v1.';
