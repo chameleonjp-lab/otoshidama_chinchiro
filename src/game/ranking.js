@@ -23,29 +23,43 @@ export function legacyRetryDelay(header, now=Date.now()) {
 
 async function request(name, args, readBatch=false) {
   if (globalThis.location?.origin !== new URL(gameUrl).origin) return false;
-  const response = await fetch(endpoint + name, {
-    method: 'POST', credentials: 'omit', redirect: 'error', keepalive: true,
-    headers: { apikey: publishableKey, 'content-type': 'application/json' },
-    signal: globalThis.AbortSignal?.timeout?.(8000), body: JSON.stringify(args)
+  const controller = typeof globalThis.AbortController === 'function' ? new globalThis.AbortController() : null;
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error('Ranking response deadline'));
+      controller?.abort();
+    }, 8000);
   });
-  if (!readBatch) {
-    if(name==='chinchiro_start_v1' && (response.status===408 || response.status===429 || response.status>=500)) {
-      const retryAfterMs=legacyRetryDelay(response.headers.get('retry-after'));
-      throw Object.assign(new Error('Legacy start is temporarily unavailable'),{retryAfterMs});
-    }
-    if(!response.ok) return false;
-    const accepted=await response.json();
-    // The legacy RPC returns the same boolean for intake pressure and other
-    // refusals. Keep a valid pending record; do not assume a terminal rejection.
-    if(name==='chinchiro_start_v1' && accepted===false)
-      throw Object.assign(new Error('Legacy start not yet accepted'),{retryAfterMs:60_000});
-    return accepted===true;
+  try {
+    return await Promise.race([deadline, (async () => {
+      const response = await fetch(endpoint + name, {
+        method: 'POST', credentials: 'omit', redirect: 'error', keepalive: true,
+        headers: { apikey: publishableKey, 'content-type': 'application/json' },
+        signal: controller?.signal, body: JSON.stringify(args)
+      });
+      if (!readBatch) {
+        if(name==='chinchiro_start_v1' && (response.status===408 || response.status===429 || response.status>=500)) {
+          const retryAfterMs=legacyRetryDelay(response.headers.get('retry-after'));
+          throw Object.assign(new Error('Legacy start is temporarily unavailable'),{retryAfterMs});
+        }
+        if(!response.ok) return false;
+        const accepted=await response.json();
+        // The legacy RPC returns the same boolean for intake pressure and other
+        // refusals. Keep a valid pending record; do not assume a terminal rejection.
+        if(name==='chinchiro_start_v1' && accepted===false)
+          throw Object.assign(new Error('Legacy start not yet accepted'),{retryAfterMs:60_000});
+        return accepted===true;
+      }
+      if (!response.ok) {
+        const retry = response.status===429 || response.status===503 ? legacyRetryDelay(response.headers.get('retry-after')) : 0;
+        return {status:'retry',retry_after_seconds:Math.ceil(retry/1000)};
+      }
+      return response.json();
+    })()]);
+  } finally {
+    clearTimeout(timer);
   }
-  if (!response.ok) {
-    const after=response.headers.get('retry-after');
-    return {status:'retry',retry_after_seconds:/^[0-9]+$/.test(after??'')?Number(after):0};
-  }
-  return response.json();
 }
 
 function createBrowserBatch() {
