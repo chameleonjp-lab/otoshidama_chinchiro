@@ -62,11 +62,10 @@ async function request(name, args, readBatch=false) {
   }
 }
 
-function createBrowserBatch() {
-  if (globalThis.location?.origin !== new URL(gameUrl).origin || !globalThis.indexedDB) return null;
+function createBrowserBatch(factory) {
   const uuid=()=>crypto.randomUUID();
   return createReceiptBatchClient({
-    outbox:createReceiptOutbox({indexedDB,keyRange:IDBKeyRange,uuid}),uuid,
+    outbox:createReceiptOutbox({indexedDB:factory,keyRange:globalThis.IDBKeyRange,uuid}),uuid,
     online:()=>navigator.onLine,
     transport:args=>request('chinchiro_start_batch_v1',args,true),
     onError:rankingError,
@@ -76,8 +75,11 @@ function createBrowserBatch() {
 // Starts and confirmed results have separate keys. A late start acknowledgement
 // must never erase a result that was saved while the request was in flight.
 export function createRankingClient({send = request, storage, newId = () => crypto.randomUUID(),
-  enableBatch = batchNewStartsEnabled, batch = createBrowserBatch(), staging = batch && globalThis.indexedDB ? createStaging(indexedDB) : null, now = Date.now,
+  enableBatch = batchNewStartsEnabled, batch, staging, now = Date.now,
   legacyLocks = globalThis.navigator?.locks, host = globalThis.window, report = rankingError} = {}) {
+  const browserBatch = batch === undefined && globalThis.location?.origin === new URL(gameUrl).origin;
+  const browserStaging = staging === undefined && (browserBatch || !!batch);
+  let browserUnavailable = false, storageRetry = null, batchPumpStarted = false;
   const legacy = 'otoshidama.pending.v1.';
   const newer = 'otoshidama.pending.receipts.v2.';
   const pending = new Map();
@@ -275,17 +277,19 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     return Promise.all([...pending.keys()].filter(key=>!receiptOnly||isV2(key)).map(key=>deliver(key)))
       .finally(()=>{if(!receiptOnly) scheduleLegacyRetry();});
   }
-  if(batch && (enableBatch||usedBefore()||v2Receipts.size>0||staging) && host) {
-    const pump=async(early=false)=>{
-      if(staging) {
-        try {
-          const staged=await staging.list();
-          for(const row of staged) v2Receipts.add(row.p_play_id);
-          await staging.transferAll(batch);
-        } catch(error) {report(error);}
-      }
-      await retry(true);await batch.flush(early);await retry(true);
-    };
+  async function pump(early=false) {
+    if(staging) {
+      try {
+        const staged=await staging.list();
+        for(const row of staged) v2Receipts.add(row.p_play_id);
+        await staging.transferAll(batch);
+      } catch(error) {report(error);}
+    }
+    await retry(true);await batch.flush(early);await retry(true);
+  }
+  function startBatchPump() {
+    if(batchPumpStarted||!batch||!host||!(enableBatch||usedBefore()||v2Receipts.size||staging))return;
+    batchPumpStarted=true;
     host.setInterval(()=>void pump(),5_000);
     host.addEventListener('pagehide',()=>void batch.flush(true));
     host.addEventListener('online',()=>void pump());
@@ -294,6 +298,25 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     });
     void pump();
   }
+  function discoverStorage() {
+    if(!browserBatch&&!browserStaging){startBatchPump();return;}
+    try {
+      const factory=globalThis.indexedDB;
+      if(factory) {
+        if(browserBatch&&!batch) batch=createBrowserBatch(factory);
+        if(browserStaging&&batch&&!staging) staging=createStaging(factory);
+      }
+      browserUnavailable=false;
+      startBatchPump();
+    } catch(error) {
+      browserUnavailable=true;
+      report(error);
+      if(storageRetry===null&&typeof host?.setTimeout==='function') {
+        storageRetry=host.setTimeout(()=>{storageRetry=null;discoverStorage();},30_000);
+      }
+    }
+  }
+  discoverStorage();
   return {
     start() {
       const id=newId();
@@ -313,6 +336,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     },
     async finish(id, name, record) {
       let v2=v2Receipts.has(id);
+      if(!v2&&!v1Receipts.has(id)&&browserUnavailable&&(enableBatch||usedBefore()||v2Receipts.size)) return false;
       if(!v2 && !v1Receipts.has(id) && batch && (enableBatch||usedBefore()||staging)) {
         try {
           const held=await staging?.get?.(id);
