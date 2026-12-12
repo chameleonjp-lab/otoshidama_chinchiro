@@ -36,6 +36,14 @@ export function createStaging(indexedDB,name='chinchiro-receipt-staging-v1'){
   get:id=>tx('readonly',s=>req(s.get(id))),
   remove:id=>tx('readwrite',s=>req(s.delete(id))),
   list:()=>tx('readonly',s=>req(s.getAll())),
+  defer:(id,retryAt)=>tx('readwrite',async s=>{
+   const row=await req(s.get(id));
+   if(row && (row.retryAt??0)<retryAt)await req(s.put({...row,retryAt}));
+  }),
+  ack:(id,expectedRetryAt)=>tx('readwrite',async s=>{
+   const row=await req(s.get(id));
+   if(row && (row.retryAt??0)===expectedRetryAt)await req(s.delete(id));
+  }),
   transferAll(outbox){return transferStagedStarts(this,outbox); }
  }
 }

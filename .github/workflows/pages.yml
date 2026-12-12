@@ -25,6 +25,13 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      - name: Verify start receipts in Chromium and WebKit with mock transport
+        run: |
+          npm install --prefix "$RUNNER_TEMP/receipt-browser" --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.62.1
+          "$RUNNER_TEMP/receipt-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/receipt-browser/node_modules/playwright/index.mjs"
+          node test/browser-legacy-receipt.mjs
+          START_COUNT_ENGINE=webkit node test/browser-legacy-receipt.mjs
       - run: npm run test:fair
       - run: npm run build
       - name: Record published revision
