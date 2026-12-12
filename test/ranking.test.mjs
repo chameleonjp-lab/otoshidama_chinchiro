@@ -154,7 +154,7 @@ test('cold IndexedDB denial does not stop legacy play and schedules one recovery
       return browserFactory;
     }});
     Object.defineProperty(globalThis,'fetch',{configurable:true,value:async()=>{throw Error('network is forbidden');}});
-    const client=createRankingClient({storage:store,host:fakeHost,newId:()=>id,
+    const client=createRankingClient({storage:store,host:fakeHost,newId:()=>id,legacyStaging:null,
       send:async(...args)=>{calls.push(args);return true;},report(){}});
     assert.equal(client.start(),id);
     await client.retry();
@@ -183,4 +183,31 @@ test('cold IndexedDB denial does not stop legacy play and schedules one recovery
       else delete globalThis[name];
     }
   }
+});
+
+test('a legacy start survives a closed tab without LocalStorage and respects its retry deadline', async () => {
+  const id='7e338239-ffaf-4c17-959f-31388e70ce77', start=1797030000000;
+  let now=start;
+  const rows=new Map(), sends=[];
+  const legacyStaging={
+    save:async row=>{if(!rows.has(row.p_play_id)) rows.set(row.p_play_id,{...row});return rows.get(row.p_play_id);},
+    list:async()=>[...rows.values()],get:async id=>rows.get(id),
+    defer:async(id,at)=>{const row=rows.get(id);if (row) rows.set(id,{...row,retryAt:Math.max(row.retryAt??0,at)});},
+    ack:async(id,at)=>{const row=rows.get(id);if (row && (row.retryAt??0)===at) rows.delete(id);},
+  };
+  const fail=createRankingClient({storage:undefined,legacyStaging,now:()=>now,newId:()=>id,send:async(name,args)=>{
+    sends.push([name,args]);throw Object.assign(Error('offline'),{retryAfterMs:600_000});
+  }});
+  assert.equal(fail.start(),id);
+  await fail.retry();
+  assert.equal(rows.get(id)?.startedAt,start);
+  assert.equal(rows.get(id)?.retryAt,start+600_000);
+  const reopened=createRankingClient({storage:undefined,legacyStaging,now:()=>now,send:async(name,args)=>{sends.push([name,args]);return true;}});
+  now=start+599_999;
+  await reopened.retry();
+  assert.equal(sends.length,1);
+  now++;
+  await reopened.retry();
+  assert.deepEqual(sends,[['chinchiro_start_v1',{p_play_id:id}],['chinchiro_start_v1',{p_play_id:id}]]);
+  assert.equal(rows.has(id),false);
 });

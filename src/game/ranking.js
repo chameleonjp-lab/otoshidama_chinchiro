@@ -75,9 +75,10 @@ function createBrowserBatch(factory) {
 // Starts and confirmed results have separate keys. A late start acknowledgement
 // must never erase a result that was saved while the request was in flight.
 export function createRankingClient({send = request, storage, newId = () => crypto.randomUUID(),
-  enableBatch = batchNewStartsEnabled, batch, staging, now = Date.now,
+  enableBatch = batchNewStartsEnabled, batch, staging, legacyStaging, now = Date.now,
   legacyLocks = globalThis.navigator?.locks, host = globalThis.window, report = rankingError} = {}) {
   const browserBatch = batch === undefined && (globalThis.location?.origin === "https://chameleonjp-lab.github.io" || globalThis.location?.origin === "https://chameleonjp.com");
+  const browserLegacy = legacyStaging === undefined && (globalThis.location?.origin === "https://chameleonjp-lab.github.io" || globalThis.location?.origin === "https://chameleonjp.com");
   const browserStaging = staging === undefined && (browserBatch || !!batch);
   let browserUnavailable = false, storageRetry = null, batchPumpStarted = false;
   const legacy = 'otoshidama.pending.v1.';
@@ -89,17 +90,43 @@ export function createRankingClient({send = request, storage, newId = () => cryp
   const due = new Map();
   const attempts = new Map();
   const durableLegacyStarts = new Set();
+  const backedLegacy = new Map(), legacyStartedAt = new Map(), acceptedHere = new Set();
+  let legacyRecovery;
   let legacyTimer = null;
   let nextLegacyAutoSend=0, drainingLegacyTimer=false;
   const legacyFailureKey = playId => 'otoshidama.legacy-start-backoff.'+playId;
   function legacyRetryAt(playId) {
+    let value=backedLegacy.get(playId)?.retryAt??0;
     try {
-      const value=Number(storage?.getItem(legacyFailureKey(playId)));
-      return Number.isSafeInteger(value)&&value>now()&&value<=now()+3_600_000?value:0;
-    } catch { return 0; }
+      const stored=Number(storage?.getItem(legacyFailureKey(playId)));
+      if(Number.isSafeInteger(stored))value=Math.max(value,stored);
+    } catch {}
+    return Number.isSafeInteger(value)&&value>now()&&value<=now()+3_600_000?value:0;
   }
-  function recordLegacyRetry(playId,at) {
+  async function recordLegacyRetry(playId,at) {
     try { storage?.setItem(legacyFailureKey(playId),String(at)); } catch {}
+    const row=backedLegacy.get(playId);
+    if(row) {
+      backedLegacy.set(playId,{...row,retryAt:at});
+      try { await legacyStaging.defer(playId,at); } catch(error) { report(error); }
+    }
+  }
+  function recoverLegacy() {
+    if(!legacyStaging) return;
+    if(!legacyRecovery) legacyRecovery=(async()=>{
+      try {
+        for(const row of await legacyStaging.list()) {
+          const id=row?.p_play_id;
+          if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id) ||
+             !Number.isSafeInteger(row.startedAt) || row.startedAt<0 || acceptedHere.has(id)) continue;
+          backedLegacy.set(id,row);
+          v1Receipts.add(id);
+          const key=legacy+'start.'+id;
+          if(!pending.has(key)) pending.set(key,{p_play_id:id});
+        }
+      } catch(error) { report(error); }
+    })().finally(()=>{legacyRecovery=null;});
+    return legacyRecovery;
   }
   function remember(key, payload) {
     pending.set(key,payload);
@@ -110,9 +137,11 @@ export function createRankingClient({send = request, storage, newId = () => cryp
       }
     } catch(error) { report(error); }
   }
-  function forget(key) {
+  function forget(key, snapshot) {
     pending.delete(key);due.delete(key);attempts.delete(key);durableLegacyStarts.delete(key);
-    try { storage?.removeItem(key); } catch(error) { report(error); }
+    try {
+      if(!snapshot || storage?.getItem(key)===snapshot.raw) storage?.removeItem(key);
+    } catch(error) { report(error); }
   }
   function recover() {
     try {
@@ -178,13 +207,25 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     if(sharedDue>0) due.set(key,Math.max(due.get(key)??0,sharedDue));
     if((due.get(key)??0)>now()) return Promise.resolve(false);
     const attempt=async()=>{
+      let snapshot, row;
       if(!v2&&isStart) {
-        const hold=legacyRetryAt(value.p_play_id);
+        const id=value.p_play_id;
+        if(legacyStaging && (legacyStartedAt.has(id) || backedLegacy.has(id))) try {
+          row=await legacyStaging.get(id);
+          if(!row && backedLegacy.has(id)) {
+            acceptedHere.add(id);backedLegacy.delete(id);legacyStartedAt.delete(id);
+            forget(key,{raw:null});return true;
+          }
+          if(!row&&!durableLegacyStarts.has(key)) {
+            row=await legacyStaging.save({p_play_id:id,startedAt:legacyStartedAt.get(id)});
+          }
+          if(row) backedLegacy.set(id,row);
+        } catch(error) { report(error); }
+        const hold=legacyRetryAt(id);
         if(hold>0) {due.set(key,hold);return false;}
-        if(durableLegacyStarts.has(key)) {
-          let removed=false;
-          try { removed=storage?.getItem(key)===null; } catch {}
-          if(removed) {forget(key);return true;}
+        try { snapshot={raw:storage?.getItem(key)??null}; } catch {snapshot={};}
+        if(durableLegacyStarts.has(key) && snapshot.raw===null && !row) {
+          forget(key,snapshot);return true;
         }
         // The previous deadline has been consumed. Terminal responses must not
         // schedule another automatic send; transient errors set a new deadline.
@@ -214,15 +255,19 @@ export function createRankingClient({send = request, storage, newId = () => cryp
       }
       const ok=await send(isStart?'chinchiro_start_v1':'chinchiro_finish_v1',value);
       if(ok) {
-        forget(key);
+        forget(key,snapshot);
         if(!v2&&isStart) {
+          const id=value.p_play_id;
+          acceptedHere.add(id);
+          legacyStartedAt.delete(id);backedLegacy.delete(id);
+          if(row) try { await legacyStaging.ack(id,row.retryAt??0); } catch(error) { report(error); }
           try { storage?.removeItem(legacyFailureKey(value.p_play_id)); } catch {}
           onStartAccepted?.();
         }
       }
       return ok;
     };
-    function onAttemptError(error) {
+    async function onAttemptError(error) {
 
       if(v2)report(error);
       if(!v2&&isStart) {
@@ -232,7 +277,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
         const at=Math.max(legacyRetryAt(value.p_play_id),
           now()+Math.max(Math.min(300_000,backoff),Number.isFinite(suggested)?Math.min(3_600_000,suggested):0));
         due.set(key,at);
-        recordLegacyRetry(value.p_play_id,at);
+        await recordLegacyRetry(value.p_play_id,at);
       }
       return false;
 
@@ -272,8 +317,9 @@ export function createRankingClient({send = request, storage, newId = () => cryp
   function usedBefore() {
     try{return storage?.getItem(v2Marker)==='1';}catch{return false;}
   }
-  function retry(receiptOnly=false) {
+  async function retry(receiptOnly=false) {
     recover();
+    if(!receiptOnly && legacyStaging) await recoverLegacy();
     return Promise.all([...pending.keys()].filter(key=>!receiptOnly||isV2(key)).map(key=>deliver(key)))
       .finally(()=>{if(!receiptOnly) scheduleLegacyRetry();});
   }
@@ -299,12 +345,13 @@ export function createRankingClient({send = request, storage, newId = () => cryp
     void pump();
   }
   function discoverStorage() {
-    if(!browserBatch&&!browserStaging){startBatchPump();return;}
+    if(!browserBatch&&!browserStaging&&!browserLegacy){startBatchPump();return;}
     try {
       const factory=globalThis.indexedDB;
       if(factory) {
         if(browserBatch&&!batch) batch=createBrowserBatch(factory);
         if(browserStaging&&batch&&!staging) staging=createStaging(factory);
+        if(browserLegacy&&!legacyStaging) legacyStaging=createStaging(factory,'chinchiro-legacy-start-staging-v1');
       }
       browserUnavailable=false;
       startBatchPump();
@@ -330,6 +377,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
         const key=legacy+'start.'+id;
         v1Receipts.add(id);
         remember(key,{p_play_id:id});
+        if(!durableLegacyStarts.has(key))legacyStartedAt.set(id,now());
         void deliver(key);
       }
       return id;
