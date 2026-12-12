@@ -211,3 +211,22 @@ test('a legacy start survives a closed tab without LocalStorage and respects its
   assert.deepEqual(sends,[['chinchiro_start_v1',{p_play_id:id}],['chinchiro_start_v1',{p_play_id:id}]]);
   assert.equal(rows.has(id),false);
 });
+
+test('a known legacy backup with denied reads cannot bypass another tab retry deadline', async () => {
+  const id='7e338239-ffaf-4c17-959f-31388e70ce77', start=1797030000000;
+  let now=start+10000, deny=true, sent=0;
+  // The initial discovery can read an old view, while the guarded read may see
+  // a newer deadline written by another tab, or be denied until recovery.
+  const firstView={p_play_id:id,startedAt:start,retryAt:start+5000};
+  const latest={...firstView,retryAt:start+70000};
+  const legacyStaging={list:async()=>[firstView],get:async()=>{if(deny)throw Error('read denied');return latest;},ack:async()=>{}};
+  const client=createRankingClient({legacyStaging,now:()=>now,report:()=>{},send:async()=>{sent++;return true;}});
+  await client.retry();
+  assert.equal(sent,0);
+  deny=false;now=start+69999;
+  await client.retry();
+  assert.equal(sent,0);
+  now++;
+  await client.retry();
+  assert.equal(sent,1);
+});

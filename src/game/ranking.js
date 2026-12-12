@@ -111,6 +111,11 @@ export function createRankingClient({send = request, storage, newId = () => cryp
       try { await legacyStaging.defer(playId,at); } catch(error) { report(error); }
     }
   }
+  function observeLegacy(row) {
+    const id=row.p_play_id;
+    const previous=backedLegacy.get(id);
+    backedLegacy.set(id,{...row,retryAt:Math.max(row.retryAt??0,previous?.retryAt??0)});
+  }
   function recoverLegacy() {
     if(!legacyStaging) return;
     if(!legacyRecovery) legacyRecovery=(async()=>{
@@ -119,7 +124,7 @@ export function createRankingClient({send = request, storage, newId = () => cryp
           const id=row?.p_play_id;
           if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id) ||
              !Number.isSafeInteger(row.startedAt) || row.startedAt<0 || acceptedHere.has(id)) continue;
-          backedLegacy.set(id,row);
+          observeLegacy(row);
           v1Receipts.add(id);
           const key=legacy+'start.'+id;
           if(!pending.has(key)) pending.set(key,{p_play_id:id});
@@ -219,8 +224,16 @@ export function createRankingClient({send = request, storage, newId = () => cryp
           if(!row&&!durableLegacyStarts.has(key)) {
             row=await legacyStaging.save({p_play_id:id,startedAt:legacyStartedAt.get(id)});
           }
-          if(row) backedLegacy.set(id,row);
-        } catch(error) { report(error); }
+          if(row) observeLegacy(row);
+        } catch(error) {
+          report(error);
+          if(backedLegacy.has(id)) {
+            // A read failure can hide a later deadline written by another tab.
+            // Keep the known receipt pending and retry its read, not its send.
+            due.set(key,Math.max(due.get(key)??0,now()+5000));
+            return false;
+          }
+        }
         const hold=legacyRetryAt(id);
         if(hold>0) {due.set(key,hold);return false;}
         try { snapshot={raw:storage?.getItem(key)??null}; } catch {snapshot={};}
