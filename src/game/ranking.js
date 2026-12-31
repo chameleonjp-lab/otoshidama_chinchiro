@@ -420,5 +420,17 @@ export function createRankingClient({send = request, storage, newId = () => cryp
       return deliver(key,true);
     },
     retry,
+    // The old-domain page has no game loop. Wait for both local queues once
+    // without creating a play, bypassing a server retry delay or clearing storage.
+    async retryBeforeMove() {
+      recover();
+      if (legacyStaging) await recoverLegacy();
+      await Promise.all([...pending.keys()].filter(key=>!isV2(key)).map(key=>deliver(key)));
+      if (!batch) return;
+      if (staging) await staging.transferAll(batch);
+      await Promise.all([...pending.keys()].filter(key=>key.startsWith(newer+'start.')).map(key=>deliver(key)));
+      await batch.flush(true);
+      await retry(true);
+    },
   };
 }
