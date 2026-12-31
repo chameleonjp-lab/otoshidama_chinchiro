@@ -34,12 +34,17 @@ jobs:
           START_COUNT_ENGINE=webkit node test/browser-legacy-receipt.mjs
       - run: npm run test:fair
       - run: npm run build
-      - name: Record published revision
-        run: echo "$GITHUB_SHA" > dist/revision.txt
+      - name: Build and verify old-host navigation separately from the game
+        run: |
+          node scripts/build-move.mjs
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/receipt-browser/node_modules/playwright/index.mjs"
+          node test/browser-move.mjs
+          START_COUNT_ENGINE=webkit node test/browser-move.mjs
+          echo "$GITHUB_SHA" > legacy-dist/revision.txt
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: legacy-dist
 
   deploy:
     needs: build
